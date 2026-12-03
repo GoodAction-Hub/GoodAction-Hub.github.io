@@ -96,21 +96,26 @@ const BASE_TEXT = {
   'bites.ai_dialog.title':
     'Enter location and preferences to get AI recommendations',
   'bites.ai_dialog.description':
-    'Powered by Spark LLM; prioritizes accessibility-friendly dining (sign language venues, blind-friendly themes, etc.).',
+    'Ranks restaurants locally using a Chinese-language model (about 24 MB on first use). Results are suggestions: verify accessibility and other requirements.',
   'bites.ai_dialog.labels.location': 'Location',
   'bites.ai_dialog.labels.preferences': 'Food Preferences',
+  'bites.ai_dialog.labels.accessibility': 'Accessibility requirements',
   'bites.ai_dialog.placeholders.location':
     "e.g., Jiang'an District, Wuhan; Xihu District, Hangzhou",
   'bites.ai_dialog.placeholders.preferences':
-    'e.g., coffee, bakery, Sichuan cuisine; budget, per capita, chain or specialty',
+    'Chinese preferences, e.g., 咖啡 or 烘焙. Ranking cannot guarantee exclusions or budgets.',
   'bites.ai_dialog.actions.generate': 'Generate AI Recommendations',
   'bites.ai_dialog.actions.generating': 'Generating Recommendations',
   'bites.ai_dialog.actions.close': 'Close',
-  'bites.ai_dialog.errors.empty': 'No matching recommendations were found',
-  'bites.ai_dialog.errors.generic':
-    'AI recommendation failed. Please try again later.',
-  'bites.ai_dialog.errors.unavailable_with_results':
-    'AI recommendation is unavailable right now, so fallback suggestions are shown.',
+  'bites.ai_dialog.actions.cancel': 'Cancel',
+  'bites.ai_dialog.status.loading': 'Loading the local model',
+  'bites.ai_dialog.status.ranking': 'Ranking restaurants locally',
+  'bites.ai_dialog.notices.empty':
+    'No restaurants match the location and accessibility requirements.',
+  'bites.ai_dialog.notices.fallback':
+    'The local model is unavailable. Showing filtered results without AI ranking.',
+  'bites.ai_dialog.notices.unranked':
+    'No preferences entered. Showing filtered results without AI ranking.',
   'bites.restaurants.peige.name': 'Peige Chimney Cake Bakery',
   'bites.restaurants.peige.description':
     'A specialty bakery dedicated to warm service for Deaf customers, renowned for its unique chimney cakes and barrier‑free communication. Professional sign‑language service helps every guest order with ease.',

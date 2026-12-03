@@ -96,19 +96,24 @@ const BASE_TEXT = {
   'bites.labels.highlights': '特色：',
   'bites.ai_dialog.title': '輸入地點與偏好，讓 AI 美食推薦官推薦餐廳',
   'bites.ai_dialog.description':
-    '基於星火大模型，推薦無障礙友善餐廳（手語服務、視障友善等）。',
+    '在瀏覽器中按中文偏好排序餐廳，首次使用需下載約 24 MB 的模型。結果僅供參考，請核實無障礙設施及其他需求。',
   'bites.ai_dialog.labels.location': '地點',
   'bites.ai_dialog.labels.preferences': '美食偏好',
+  'bites.ai_dialog.labels.accessibility': '無障礙條件',
   'bites.ai_dialog.placeholders.location': '例如：武漢市江岸區 / 杭州市西湖區',
   'bites.ai_dialog.placeholders.preferences':
-    '例如：咖啡、烘焙、川菜；或填寫預算、人均、是否連鎖、特色等',
+    '例如：咖啡、烘焙、川菜（語義排序不保證符合否定條件或預算）',
   'bites.ai_dialog.actions.generate': '生成推薦',
   'bites.ai_dialog.actions.generating': '正在生成推薦',
   'bites.ai_dialog.actions.close': '關閉對話框',
-  'bites.ai_dialog.errors.empty': '未找到符合條件的推薦',
-  'bites.ai_dialog.errors.generic': 'AI 推薦失敗，請稍後再試',
-  'bites.ai_dialog.errors.unavailable_with_results':
-    'AI 服務暫不可用，已為您展示推薦',
+  'bites.ai_dialog.actions.cancel': '取消',
+  'bites.ai_dialog.status.loading': '正在載入本地模型',
+  'bites.ai_dialog.status.ranking': '正在本地計算推薦',
+  'bites.ai_dialog.notices.empty': '未找到符合地點和無障礙條件的餐廳',
+  'bites.ai_dialog.notices.fallback':
+    '本地模型無法使用，顯示未經 AI 排序的篩選結果。',
+  'bites.ai_dialog.notices.unranked':
+    '未填寫偏好，顯示未經 AI 排序的篩選結果。',
 } as const;
 
 const ACTIVITIES_LIST_TEXT = {

@@ -298,7 +298,7 @@ export default async function BarrierFreeBitesPage({
           </div>
         </div>
       </div>
-      <FoodAIDialog />
+      <FoodAIDialog catalog={restaurants} />
     </div>
   );
 }

@@ -6,6 +6,8 @@ minimumReleaseAge: 0
 allowBuilds:
   core-js: true
   esbuild: true
+  onnxruntime-node: false
+  protobufjs: false
   sharp: true
   unrs-resolver: true
   workerd: true
