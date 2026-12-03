@@ -14,6 +14,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 const DATA_EDIT_URL =
   'https://github.com/GoodAction-Hub/GoodAction-data/edit/main/data/restaurants.yml';
 
+export async function generateStaticParams() {
+  return (await fetchBitesCatalog()).map(({ id }) => ({ id }));
+}
+
 export default async function RestaurantDetailPage({
   params,
 }: {

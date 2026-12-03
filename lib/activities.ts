@@ -1,8 +1,5 @@
 import { DeadlineItem, EventData } from './data';
 
-export const ACTIVITIES_API_URL =
-  'https://goodaction-hub.github.io/GoodAction-data/activities.json';
-
 export interface ExternalEventData {
   id: string;
   link: string;
@@ -22,9 +19,8 @@ export interface ExternalDeadlineItem {
 }
 
 export async function fetchActivitiesCatalog() {
-  const res = await fetch(ACTIVITIES_API_URL, { next: { revalidate: false } });
-  if (!res.ok) throw new URIError(`Failed to fetch activities: ${res.status}`);
-  return (await res.json()) as ExternalDeadlineItem[];
+  return (await import('../generated/activities.json'))
+    .default as ExternalDeadlineItem[];
 }
 
 export function transformEvent(event: ExternalEventData): EventData {

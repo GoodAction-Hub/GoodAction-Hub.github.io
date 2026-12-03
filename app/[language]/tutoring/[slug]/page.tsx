@@ -24,6 +24,10 @@ import styles from './markdown.module.css';
 const DATA_EDIT_URL =
   'https://github.com/GoodAction-Hub/GoodAction-data/edit/main/data/tutoring.yml';
 
+export async function generateStaticParams() {
+  return (await fetchTutoringCatalog()).map(({ slug }) => ({ slug }));
+}
+
 export default async function TutoringDetailPage({
   params,
 }: {

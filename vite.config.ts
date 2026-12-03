@@ -1,10 +1,8 @@
 import { defineConfig } from 'vite';
 import vinext from 'vinext';
-import { cloudflare } from '@cloudflare/vite-plugin';
-import { staticAssetsAdapter } from '@vinext/cloudflare/cache/static-assets-adapter';
 import { createHash } from 'node:crypto';
 import { patchCssModules } from 'vite-css-modules';
-import babel from '@rolldown/plugin-babel';
+import swc from 'unplugin-swc';
 import path from 'node:path';
 
 export default defineConfig({
@@ -24,25 +22,15 @@ export default defineConfig({
   },
   plugins: [
     patchCssModules({ exportMode: 'default' }),
-    babel({
-      presets: [
-        {
-          preset: () => ({
-            plugins: [
-              ['@babel/plugin-proposal-decorators', { version: '2023-11' }],
-            ],
-          }),
-          rolldown: { filter: { code: '@' } },
-        },
-      ],
+    swc.vite({
+      include: /[\\/]lib[\\/].*Model\.ts$/,
+      jsc: {
+        parser: { syntax: 'typescript', decorators: true },
+        transform: { decoratorVersion: '2023-11' },
+        target: 'es2022',
+      },
     }),
-    vinext({
-      cache: { cdn: staticAssetsAdapter() },
-      prerender: { routes: '*' },
-    }),
-    cloudflare({
-      viteEnvironment: { name: 'rsc', childEnvironments: ['ssr'] },
-    }),
+    vinext(),
   ],
   css: {
     modules: {

@@ -33,9 +33,6 @@ export interface TutoringCourse {
   attachments: TutoringMediaRef[];
 }
 
-const TUTORING_API_URL =
-  'https://goodaction-hub.github.io/GoodAction-data/tutoring.json';
-
 const DATA_REPO_RAW_BASE =
   'https://raw.githubusercontent.com/GoodAction-Hub/GoodAction-data/main/data/';
 
@@ -57,7 +54,7 @@ const resolveMedia = (media?: TutoringMediaRef[]): TutoringMediaRef[] =>
     url: resolveAsset(m.url) ?? m.url,
   }));
 
-const transformCourse = (c: ExternalTutoringCourse): TutoringCourse => ({
+export const transformCourse = (c: ExternalTutoringCourse): TutoringCourse => ({
   slug: c.slug,
   title: c.title,
   instructor: c.instructor,
@@ -72,31 +69,15 @@ const transformCourse = (c: ExternalTutoringCourse): TutoringCourse => ({
   attachments: resolveMedia(c.attachments),
 });
 
-let _catalogCache: TutoringCourse[] | null = null;
-
 export async function fetchTutoringCatalog(): Promise<TutoringCourse[]> {
-  if (_catalogCache) return _catalogCache;
-  try {
-    // 默认缓存：尊重 GitHub Pages 的 Cache-Control，过期后用 ETag 重新校验，
-    // 避免 force-cache 把过期数据一直钉死在浏览器缓存里
-    const res = await fetch(TUTORING_API_URL);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = (await res.json()) as ExternalTutoringCourse[];
-    _catalogCache = data.map(transformCourse);
-    return _catalogCache;
-  } catch (err) {
-    console.error('Failed to fetch tutoring catalog:', err);
-    return [];
-  }
+  const data = (await import('../generated/tutoring.json'))
+    .default as ExternalTutoringCourse[];
+  return data.map(transformCourse);
 }
 
 export async function fetchTutoringBody(url: string): Promise<string> {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.text();
-  } catch (err) {
-    console.error('Failed to fetch tutoring markdown body:', err);
-    return '';
-  }
+  const res = await fetch(url);
+  if (!res.ok)
+    throw new Error(`Failed to fetch tutoring body: HTTP ${res.status}`);
+  return res.text();
 }

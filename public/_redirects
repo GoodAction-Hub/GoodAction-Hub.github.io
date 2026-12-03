@@ -1,0 +1,12 @@
+/ /zh-CN/ 302
+/deadlines /zh-CN/activities/ 301
+/Barrier-Free-Bites /zh-CN/restaurants/ 301
+/activities /zh-CN/activities/ 301
+/activities/* /zh-CN/activities/:splat 301
+/restaurants /zh-CN/restaurants/ 301
+/restaurants/* /zh-CN/restaurants/:splat 301
+/tutoring /zh-CN/tutoring/ 301
+/tutoring/* /zh-CN/tutoring/:splat 301
+/recommend /zh-CN/recommend/ 301
+/home /zh-CN/home/ 301
+/origin /zh-CN/origin/ 301

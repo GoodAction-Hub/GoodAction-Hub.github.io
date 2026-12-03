@@ -4,6 +4,7 @@ autoInstallPeers: false
 minimumReleaseAge: 0
 
 allowBuilds:
+  '@swc/core': true
   core-js: true
   esbuild: true
   onnxruntime-node: false

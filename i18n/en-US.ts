@@ -10,6 +10,13 @@ const BASE_TEXT = {
   'events.hint':
     'Try adjusting the filters or search terms to see more events.',
   'events.loading': 'Loading events...',
+  'catalog.loading': 'Loading catalog...',
+  'catalog.index': 'View the complete catalog',
+  'catalog.pageSize': 'Items per page',
+  'catalog.pageIndex': 'Page',
+  'catalog.apply': 'Go',
+  'catalog.previous': 'Previous page',
+  'catalog.next': 'Next page',
   'events.ended': 'Ended',
   'events.outdated': 'Outdated',
   'events.allDeadlinesPassed': 'All deadlines have passed',

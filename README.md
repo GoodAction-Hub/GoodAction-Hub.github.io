@@ -66,7 +66,7 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
 
 ### 环境准备
 
-本项目使用 PNPM 管理依赖，使用 [ViNext][14] 在 Vite 和 Cloudflare Workers 上运行 Next.js App router。Node.js 和 PNPM 版本请与 [部署工作流](.github/workflows/deploy.yml) 保持一致。
+本项目使用 PNPM 管理依赖，使用 [ViNext][14] 和 Vite 将 Next.js App Router 导出为静态站点。Node.js 和 PNPM 版本请与 [部署工作流](.github/workflows/deploy.yml) 保持一致。
 
 ### 本地启动
 
@@ -102,7 +102,10 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
    ```
 
 在浏览器中打开 Vite 输出的本地地址即可看到项目页面。语言路径为
-`/zh-CN/`、`/zh-TW/` 和 `/en-US/`；搜索、筛选和分页仍由服务端渲染。
+`/zh-CN/`、`/zh-TW/` 和 `/en-US/`。构建时下载活动、餐厅和课程数据快照，
+为每种语言生成完整静态目录和详情页；浏览器动态导入同一快照并根据 URL 参数
+搜索、筛选和分页。数据仓库更新后需要重新构建部署才能发布新的数据和详情页。
+无 JavaScript 时仍可展开页面中的完整目录。
 
 餐厅推荐在浏览器内使用 Transformers.js 和 BGE-small-zh-v1.5 中文向量模型，
 不再调用星火或推荐 API。打开餐厅页面的「AI 美食推荐官」，输入城市和中文偏好
@@ -112,25 +115,21 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
 
 ### 部署与运维
 
-- 构建：`pnpm build`，生成 ViNext 客户端资源和 Cloudflare worker。
-- 本地验证生产 worker：`npm start`；构建并预览：`pnpm preview`。
+- 构建：`pnpm build`，下载数据并将完整静态站点导出到 `dist/client`。
+- 本地验证静态站点：`npm start`；构建并预览：`pnpm preview`。
 - 类型检查：`npm test`。
-- 构建并部署：`pnpm deploy`。
-- Cloudflare GitHub app 构建命令：`pnpm build`。
-- Cloudflare GitHub app 生产部署命令：
-  `pnpm exec wrangler deploy --config dist/server/wrangler.json`。
-- Cloudflare GitHub app 非生产分支部署命令：
-  `pnpm exec wrangler versions upload --config dist/server/wrangler.json`。
+- Cloudflare Pages Git 集成：构建命令 `pnpm build`，输出目录 `dist/client`；
+  不要配置 Worker 部署命令或 Pages Functions。
+- GitHub Actions：先创建 Pages 项目，将其生产分支设为仓库默认分支；配置
+  `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN`，以及可选的仓库变量
+  `CLOUDFLARE_PAGES_PROJECT`（默认 `goodaction-hub`）。默认分支发布生产版本，
+  其他分支发布 Pages 预览；工作流也会每天重新构建默认分支以更新数据。
+  不要同时启用两个自动部署集成。
+- 手动构建并部署至名为 `goodaction-hub` 的 Pages 项目：`pnpm deploy`。
 
-GitHub actions 默认分支部署生产版本，其他分支上传带别名的预览版本。
-部署必须使用构建生成的 `dist/server/wrangler.json`，不要部署源码配置中的入口。
-不要同时启用两个集成的生产自动部署，以免重复构建与相互覆盖。
-
-静态 JS、CSS、图片和字体由 `dist/client` 资源层优先处理。ViNext 的静态资源缓存
-适配器会打包可预渲染页面；`run_worker_first` 仅针对内部
-`/_vinext/static-cache/*` 路径，避免绕过适配器的缓存访问检查，并非全站 worker 优先。
-搜索页、API 和未预渲染的详情页仍需要 worker；迁移框架不代表这些请求不再消耗额度。
-未配置额外付费缓存存储或 Cloudflare images 绑定，图片保持原样提供。
+站点没有服务端 API、Pages Functions 或运行时 Worker。静态页面、JS、CSS、图片和字体
+直接由 Pages 提供；`public/_redirects` 保留旧路径跳转。构建必须能访问数据仓库，
+下载失败会中止部署，避免发布空目录。
 
 ### 反馈与支持
 

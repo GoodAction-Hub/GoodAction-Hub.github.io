@@ -24,11 +24,23 @@ const i18nData: Record<LanguageCode, TranslationData> = {
   'en-US': () => import('./en-US'),
 };
 
+class RouteTranslationModel<
+  N extends LanguageCode,
+  K extends string,
+> extends TranslationModel<N, K> {
+  override loadLanguages(...names: N[]) {
+    const language = globalThis.location?.pathname.split('/')[1];
+    return language && Object.hasOwn(this.configuration, language)
+      ? super.loadLanguages(language as N)
+      : super.loadLanguages(...names);
+  }
+}
+
 export const createI18nStore = <N extends LanguageCode, K extends string>(
   language?: N,
   data?: TranslationMap<K>,
 ) => {
-  const store = new TranslationModel<N, K>({
+  const store = new RouteTranslationModel<N, K>({
     ...i18nData,
     ...(language && { [language]: data }),
   });

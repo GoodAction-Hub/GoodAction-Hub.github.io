@@ -2,8 +2,6 @@
 
 import { Search } from 'lucide-react';
 import { observer } from 'mobx-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { type FC, useContext, useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -25,6 +23,7 @@ interface FilterBarProps {
   selectedTags: string[];
   allTags: string[];
   timezone: string;
+  navigate: (url: string) => void;
 }
 
 type FilterBarState = {
@@ -62,9 +61,15 @@ const toggleTag = (selectedTags: string[], tag: string) =>
     : [...selectedTags, tag];
 
 export const FilterBar: FC<FilterBarProps> = observer(
-  ({ keywords, selectedCategory, selectedTags, allTags, timezone }) => {
+  ({
+    keywords,
+    selectedCategory,
+    selectedTags,
+    allTags,
+    timezone,
+    navigate,
+  }) => {
     const { currentLanguage, t } = useContext(I18nContext);
-    const router = useRouter();
     const [selectedTimezone, setSelectedTimezone] = useState(timezone);
 
     useEffect(() => setSelectedTimezone(timezone), [timezone]);
@@ -106,14 +111,14 @@ export const FilterBar: FC<FilterBarProps> = observer(
                 {t('activities_list_text_search_button')}
               </Button>
               <Button variant="outline" className="rounded-xl" asChild>
-                <Link
+                <a
                   href={buildHref({
                     language: currentLanguage,
                     timezone: selectedTimezone,
                   })}
                 >
                   {t('activities_list_text_filter_reset')}
-                </Link>
+                </a>
               </Button>
             </div>
 
@@ -121,7 +126,7 @@ export const FilterBar: FC<FilterBarProps> = observer(
               timezone={selectedTimezone}
               onChange={(nextTimezone) => {
                 setSelectedTimezone(nextTimezone);
-                router.push(
+                navigate(
                   buildHref({
                     language: currentLanguage,
                     keywords,
@@ -140,7 +145,7 @@ export const FilterBar: FC<FilterBarProps> = observer(
             {t('activities_list_text_filter_category')}
           </h2>
           <div className="flex flex-wrap gap-2">
-            <Link
+            <a
               href={buildHref({
                 language: currentLanguage,
                 keywords,
@@ -154,9 +159,9 @@ export const FilterBar: FC<FilterBarProps> = observer(
               }`}
             >
               {t('activities_list_text_filter_all')}
-            </Link>
+            </a>
             {ACTIVITY_CATEGORIES.map((category) => (
-              <Link
+              <a
                 key={category}
                 href={buildHref({
                   language: currentLanguage,
@@ -172,7 +177,7 @@ export const FilterBar: FC<FilterBarProps> = observer(
                 }`}
               >
                 {t(`activities_detail_text_category_${category}`)}
-              </Link>
+              </a>
             ))}
           </div>
         </div>
@@ -188,7 +193,7 @@ export const FilterBar: FC<FilterBarProps> = observer(
                 const nextTags = toggleTag(selectedTags, tag);
 
                 return (
-                  <Link
+                  <a
                     key={tag}
                     href={buildHref({
                       language: currentLanguage,
@@ -204,7 +209,7 @@ export const FilterBar: FC<FilterBarProps> = observer(
                     }`}
                   >
                     {tag}
-                  </Link>
+                  </a>
                 );
               })}
             </div>

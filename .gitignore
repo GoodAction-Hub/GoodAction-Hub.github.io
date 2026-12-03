@@ -19,6 +19,7 @@ yarn.lock
 /.next/
 /out/
 /.open-next/
+/generated/
 
 # production
 /build
