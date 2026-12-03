@@ -21,7 +21,7 @@ export interface BitesRestaurant {
 }
 
 // Raw shape from the external data API
-interface ExternalRestaurant {
+export interface ExternalRestaurant {
   id: string;
   name: string;
   description: string;
@@ -33,9 +33,6 @@ interface ExternalRestaurant {
   lng?: string;
   issue_link?: string;
 }
-
-const RESTAURANTS_API_URL =
-  'https://goodaction-hub.github.io/GoodAction-data/restaurants.json';
 
 function extractCity(address: string): string {
   const municipalities = ['北京', '上海', '天津', '重庆'];
@@ -62,7 +59,9 @@ function detectAccessibility(features: string[]): {
   };
 }
 
-const transformRestaurant = (r: ExternalRestaurant): BitesRestaurant => ({
+export const transformRestaurant = (
+  r: ExternalRestaurant,
+): BitesRestaurant => ({
   id: r.id,
   name: r.name,
   address: r.address,
@@ -76,20 +75,10 @@ const transformRestaurant = (r: ExternalRestaurant): BitesRestaurant => ({
   accessibility: detectAccessibility(r.features ?? []),
 });
 
-let _catalogCache: BitesRestaurant[] | null = null;
-
 export async function fetchBitesCatalog(): Promise<BitesRestaurant[]> {
-  if (_catalogCache) return _catalogCache;
-  try {
-    const res = await fetch(RESTAURANTS_API_URL, { cache: 'force-cache' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = (await res.json()) as ExternalRestaurant[];
-    _catalogCache = data.map(transformRestaurant);
-    return _catalogCache;
-  } catch (err) {
-    console.error('Failed to fetch restaurants from external API:', err);
-    return [];
-  }
+  const data = (await import('../generated/restaurants.json'))
+    .default as ExternalRestaurant[];
+  return data.map(transformRestaurant);
 }
 
 export function filterBitesCatalog(

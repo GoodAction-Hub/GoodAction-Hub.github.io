@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { observer } from 'mobx-react';
 import { Fragment, useContext, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 
@@ -12,7 +13,7 @@ import { SwitchLanguage } from '@/components/SwitchLanguage';
 const linkClass =
   'font-semibold bg-gradient-to-r from-pink-600 via-pink-500 to-purple-600 bg-clip-text text-transparent hover:brightness-110 whitespace-nowrap';
 
-export function MainNav() {
+export const MainNav = observer(() => {
   const [open, setOpen] = useState(false);
   const { currentLanguage, t } = useContext(I18nContext);
 
@@ -36,9 +37,9 @@ export function MainNav() {
       <div className="container mx-auto px-4 py-3 flex items-center justify-between gap-3">
         {/* Logo */}
         <Link
-          href={localizedPath(currentLanguage, '/')}
           className="inline-flex items-center gap-2 shrink-0 group"
           aria-label="GoodActionHub"
+          href={localizedPath(currentLanguage, '/')}
           onClick={() => setOpen(false)}
         >
           <Image
@@ -108,4 +109,4 @@ export function MainNav() {
       )}
     </header>
   );
-}
+});

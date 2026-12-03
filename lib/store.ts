@@ -3,6 +3,7 @@ import { DeadlineItem } from '@/lib/data';
 import { persist, createJSONStorage } from 'zustand/middleware';
 
 import { detectCurrentTimezone } from './timezone';
+import { fetchActivitiesCatalog, transformItem } from './activities';
 
 interface AppState {
   items: DeadlineItem[];
@@ -57,8 +58,7 @@ export const useEventStore = create<AppState>()(
       fetchItems: async () => {
         set({ loading: true });
         try {
-          const res = await fetch('/api/data');
-          const data = await res.json();
+          const data = (await fetchActivitiesCatalog()).map(transformItem);
           set({ items: data, loading: false });
         } catch (err) {
           console.error('Failed to load data:', err);

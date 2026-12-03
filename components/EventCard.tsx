@@ -143,10 +143,10 @@ export const EventCard: FC<EventCardProps> = observer(
                       </div>
                       <div className="flex items-start gap-2 flex-wrap">
                         <Link
-                          href={event.link}
+                          className="hover:underline flex items-center gap-1"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="hover:underline flex items-center gap-1"
+                          href={event.link}
                         >
                           <h2 className="text-xl font-semibold leading-tight break-words underline">
                             {item.title}
@@ -308,8 +308,8 @@ export const EventCard: FC<EventCardProps> = observer(
 
                 <div className="flex justify-end">
                   <Link
-                    href={`/${currentLanguage}/activities/${event.id}`}
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:bg-purple-700 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2"
+                    href={`/${currentLanguage}/activities/${event.id}/`}
                     title={t('detail.viewDetails')}
                   >
                     <span>{t('detail.viewDetails')}</span>
@@ -440,8 +440,8 @@ export const EventCard: FC<EventCardProps> = observer(
 
             <div className="w-full">
               <Link
-                href={`/${currentLanguage}/activities/${event.id}`}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:bg-purple-700 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2"
+                href={`/${currentLanguage}/activities/${event.id}/`}
                 title={t('detail.viewDetails')}
               >
                 <span>{t('detail.viewDetails')}</span>

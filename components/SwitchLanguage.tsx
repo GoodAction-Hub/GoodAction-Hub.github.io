@@ -4,7 +4,6 @@ import { ChevronDownIcon } from '@radix-ui/react-icons';
 import * as Select from '@radix-ui/react-select';
 import { Globe } from 'lucide-react';
 import { observer } from 'mobx-react';
-import { useRouter } from 'next/navigation';
 import { useContext } from 'react';
 
 import { LanguageName, type LanguageCode } from '@/i18n';
@@ -13,11 +12,14 @@ import { I18nContext } from '@/i18n/context';
 export const SwitchLanguage = observer(() => {
   const i18n = useContext(I18nContext);
   const { currentLanguage } = i18n;
-  const router = useRouter();
 
   const handleChange = (value: LanguageCode) => {
     const pathname = window.location.pathname.replace(/^\/[^/]+/, `/${value}`);
-    router.push(`${pathname}${window.location.search}`);
+    // ViNext's static client router retains the previous language layout.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign(
+      `${pathname}${window.location.search}${window.location.hash}`,
+    );
   };
 
   return (
@@ -42,9 +44,9 @@ export const SwitchLanguage = observer(() => {
           <Select.Viewport className="p-1">
             {Object.entries(LanguageName).map(([language, label]) => (
               <Select.Item
+                className="relative flex cursor-pointer select-none items-center rounded-md px-3 py-2 text-sm text-slate-900 outline-none hover:bg-slate-100 data-[state=checked]:bg-primary/10"
                 key={language}
                 value={language}
-                className="relative flex cursor-pointer select-none items-center rounded-md px-3 py-2 text-sm text-slate-900 outline-none hover:bg-slate-100 data-[state=checked]:bg-primary/10"
               >
                 <Select.ItemText>{label}</Select.ItemText>
               </Select.Item>

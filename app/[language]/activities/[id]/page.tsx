@@ -16,7 +16,7 @@ import type { LanguageCode } from '@/i18n';
 import { localizedPath } from '@/i18n/routing';
 import { ChinaMapWrapper } from '@/components/ChinaMapWrapper';
 import { CommentBox } from '@/components/CommentBox';
-import { TimelineItem } from '@/components/TimelineItem';
+import { EventDeadline } from '@/components/EventDeadline';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -25,6 +25,11 @@ import { formatTimezoneToUTC } from '@/lib/utils';
 
 const DATA_EDIT_URL =
   'https://github.com/GoodAction-Hub/GoodAction-data/edit/main/data/activities.yml';
+
+export async function generateStaticParams() {
+  const data = await fetchActivitiesCatalog();
+  return data.flatMap(({ events }) => events.map(({ id }) => ({ id })));
+}
 
 async function findActivity(id: string) {
   const externalData = await fetchActivitiesCatalog();
@@ -49,21 +54,7 @@ export default async function EventDetailPage({
   if (!found) notFound();
 
   const { item, event } = found;
-  const displayTimezone = 'Asia/Shanghai';
-  const now = DateTime.now().setZone(displayTimezone);
-
-  const upcomingDeadlines = event.timeline
-    .map((tl, index) => ({
-      ...tl,
-      date: DateTime.fromISO(tl.deadline, { zone: event.timezone }),
-      index,
-    }))
-    .filter((tl) => tl.date.setZone(displayTimezone) > now)
-    .sort((a, b) => a.date.toMillis() - b.date.toMillis());
-
-  const nextDeadline = upcomingDeadlines[0];
-  const upcomingIndexes = upcomingDeadlines.map((tl) => tl.index);
-  const ended = upcomingDeadlines.length === 0;
+  const initialTime = DateTime.now().toMillis();
 
   const eventTimezoneUTC = formatTimezoneToUTC(event.timezone);
 
@@ -90,7 +81,7 @@ export default async function EventDetailPage({
               {t('activities_detail_text_back_to_list')}
             </Button>
           </Link>
-          <a href={DATA_EDIT_URL} target="_blank" rel="noopener noreferrer">
+          <a target="_blank" rel="noopener noreferrer" href={DATA_EDIT_URL}>
             <Button variant="outline" size="sm" className="gap-2">
               <Pencil className="w-4 h-4" />
               {t('activities_detail_text_edit_on_github')}
@@ -116,19 +107,19 @@ export default async function EventDetailPage({
                 <Badge variant="outline" className="text-xs">
                   {event.year}
                 </Badge>
-                {ended && (
-                  <Badge variant="secondary" className="text-xs">
-                    {t('activities_detail_text_ended')}
-                  </Badge>
-                )}
+                <EventDeadline
+                  variant="badge"
+                  event={event}
+                  initialTime={initialTime}
+                />
               </div>
 
               <div className="flex items-start gap-2">
                 <Link
-                  href={event.link}
+                  className="hover:underline flex items-center gap-1 group"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:underline flex items-center gap-1 group"
+                  href={event.link}
                 >
                   <h1 className="text-2xl font-bold leading-tight break-words underline">
                     {item.title}
@@ -182,18 +173,11 @@ export default async function EventDetailPage({
               <div className="relative bg-gray-50 rounded-lg border h-16 flex items-center">
                 <div className="absolute left-[10%] right-[10%] h-0.5 bg-gray-300 top-1/2 -translate-y-1/2" />
                 <div className="relative w-full h-full">
-                  {event.timeline.map((timelineEvent, index) => (
-                    <TimelineItem
-                      key={index}
-                      event={timelineEvent}
-                      timezone={event.timezone}
-                      isEnded={ended}
-                      isActive={nextDeadline?.index === index}
-                      isUpcoming={upcomingIndexes.slice(1).includes(index)}
-                      totalEvents={event.timeline.length}
-                      index={index}
-                    />
-                  ))}
+                  <EventDeadline
+                    variant="timeline"
+                    event={event}
+                    initialTime={initialTime}
+                  />
                 </div>
               </div>
             </div>

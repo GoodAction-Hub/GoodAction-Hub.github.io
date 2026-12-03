@@ -98,37 +98,37 @@ export const AddToCalendar: FC<AddToCalendarProps> = observer(
         <DropdownMenuContent>
           <DropdownMenuItem asChild>
             <a
-              href={google(calendarEvent)}
+              className="flex items-center gap-2"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2"
+              href={google(calendarEvent)}
             >
               <CalendarDays className="h-4 w-4" /> {t('calendar.google')}
             </a>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <a
-              href={outlook(calendarEvent)}
+              className="flex items-center gap-2"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2"
+              href={outlook(calendarEvent)}
             >
               <Mail className="h-4 w-4" /> {t('calendar.outlook')}
             </a>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <a
-              href={yahoo(calendarEvent)}
+              className="flex items-center gap-2"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2"
+              href={yahoo(calendarEvent)}
             >
               <CalendarRange className="h-4 w-4" /> {t('calendar.yahoo')}
             </a>
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={handleDownloadICS}
             className="flex items-center gap-2 cursor-pointer"
+            onClick={handleDownloadICS}
           >
             <Apple className="h-4 w-4" /> {t('calendar.apple')} (
             {t('calendar.download')})

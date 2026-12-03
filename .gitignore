@@ -19,6 +19,8 @@ yarn.lock
 /.next/
 /out/
 /.open-next/
+/generated/
+/public/models/
 
 # production
 /build
@@ -88,3 +90,5 @@ __pycache__/
 
 # Shadcn UI components
 components/ui/*
+/dist/
+.vinext/
