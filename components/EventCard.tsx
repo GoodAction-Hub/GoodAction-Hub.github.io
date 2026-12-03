@@ -20,7 +20,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { I18nContext } from '@/i18n/context';
 import { DeadlineItem, EventData, isEventEnded } from '@/lib/data';
-import { useEventStore } from '@/lib/store';
+import { eventStore } from '@/lib/store';
 import { formatTimezoneToUTC } from '@/lib/utils';
 import { AddToCalendar } from './AddToCalendar';
 
@@ -33,18 +33,10 @@ interface EventCardProps {
 export const EventCard: FC<EventCardProps> = observer(
   ({ item, event, displayTimezone }) => {
     const { currentLanguage, t } = useContext(I18nContext);
-    const displayTimezoneFromStore = useEventStore(
-      (state) => state.displayTimezone,
-    );
-    const { favorites, toggleFavorite, mounted } = useEventStore();
-    const currentTimezone = displayTimezone ?? displayTimezoneFromStore;
+    const currentTimezone = displayTimezone ?? eventStore.displayTimezone;
 
     const cardId = `${event.id}`;
-    const isFavorited = favorites.includes(cardId);
-
-    useEffect(() => {
-      useEventStore.setState({ mounted: true });
-    }, []);
+    const isFavorited = eventStore.favorites.includes(cardId);
 
     const ended = isEventEnded(event, currentTimezone);
     const now = DateTime.now().setZone(currentTimezone);
@@ -162,14 +154,14 @@ export const EventCard: FC<EventCardProps> = observer(
                               {t('events.ended')}
                             </Badge>
                           )}
-                          {mounted && (
+                          {eventStore.mounted && (
                             <Star
                               className={`w-4 h-4 cursor-pointer transition-colors ${
                                 isFavorited
                                   ? 'text-yellow-400 fill-yellow-400'
                                   : 'text-gray-400 hover:text-yellow-500'
                               }`}
-                              onClick={() => toggleFavorite(cardId)}
+                              onClick={() => eventStore.toggleFavorite(cardId)}
                             />
                           )}
                         </div>

@@ -58,8 +58,7 @@
     "react-server-dom-webpack": "^19.3.1",
     "remark-gfm": "^4.0.1",
     "tailwind-merge": "^3.7.3",
-    "web-utility": "^4.8.3",
-    "zustand": "^5.1.0"
+    "web-utility": "^4.8.3"
   },
   "devDependencies": {
     "@swc/core": "^1.16.22",
@@ -72,6 +71,7 @@
     "@vitejs/plugin-rsc": "^0.5.41",
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.5.0",
+    "fake-indexeddb": "^6.2.8",
     "husky": "^9.1.7",
     "jiti": "^2.7.0",
     "knip": "^6.50.0",
