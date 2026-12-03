@@ -122,8 +122,8 @@ export const TimelineItem = forwardRef<HTMLDivElement, TimelineItemProps>(
     return (
       <>
         <div
-          ref={setMergedRef}
           className="absolute flex flex-col items-center"
+          ref={setMergedRef}
           style={{
             left: `${position}%`,
             transform: 'translateX(-50%)',

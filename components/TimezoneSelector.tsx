@@ -84,10 +84,10 @@ export const TimezoneSelector: FC<TimezoneSelectorProps> = observer(
                 <div className="p-2">
                   <Input
                     type="text"
+                    className="mb-2"
                     placeholder={t('filter.searchTimezone')}
                     value={searchTimeZone}
                     onChange={({ target }) => setSearchTimeZone(target.value)}
-                    className="mb-2"
                   />
                   <div className="grid gap-1">
                     {filteredTimezones.map((tz) => (
@@ -116,13 +116,13 @@ export const TimezoneSelector: FC<TimezoneSelectorProps> = observer(
           <Button
             variant="outline"
             size="sm"
+            className="whitespace-nowrap"
             onClick={() => {
               if (onChange) onChange(detectCurrentTimezone());
               else detectUserTimezone();
 
               setShowTimezoneDropdown(false);
             }}
-            className="whitespace-nowrap"
           >
             {t('filter.autoDetect')}
           </Button>

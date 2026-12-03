@@ -18,10 +18,9 @@ export interface ExternalDeadlineItem {
   events: ExternalEventData[];
 }
 
-export async function fetchActivitiesCatalog() {
-  return (await import('../generated/activities.json'))
+export const fetchActivitiesCatalog = async () =>
+  (await import('../generated/activities.json'))
     .default as ExternalDeadlineItem[];
-}
 
 export function transformEvent(event: ExternalEventData): EventData {
   const startTime = event.start_time ?? event.timeline[0]?.deadline ?? '';
@@ -48,12 +47,16 @@ export function transformEvent(event: ExternalEventData): EventData {
   };
 }
 
-export function transformItem(item: ExternalDeadlineItem): DeadlineItem {
-  return {
-    title: item.title,
-    description: item.description,
-    category: item.category === 'meetup' ? 'activity' : item.category,
-    tags: item.tags ?? [],
-    events: item.events.map(transformEvent),
-  };
-}
+export const transformItem = ({
+  title,
+  description,
+  category,
+  tags,
+  events,
+}: ExternalDeadlineItem): DeadlineItem => ({
+  title,
+  description,
+  category: category === 'meetup' ? 'activity' : category,
+  tags: tags ?? [],
+  events: events.map(transformEvent),
+});

@@ -57,7 +57,7 @@ export default async function TutoringDetailPage({
               {t('tutoring_detail_text_back_to_list')}
             </Button>
           </Link>
-          <a href={DATA_EDIT_URL} target="_blank" rel="noopener noreferrer">
+          <a target="_blank" rel="noopener noreferrer" href={DATA_EDIT_URL}>
             <Button variant="outline" size="sm" className="gap-2">
               <Pencil className="w-4 h-4" />
               {t('tutoring_detail_text_edit_on_github')}
@@ -70,9 +70,9 @@ export default async function TutoringDetailPage({
             {course.cover && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
+                className="w-full max-h-72 object-cover rounded-lg"
                 src={course.cover}
                 alt={course.title}
-                className="w-full max-h-72 object-cover rounded-lg"
               />
             )}
             <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 via-pink-600 to-cyan-600 bg-clip-text text-transparent">
@@ -105,8 +105,8 @@ export default async function TutoringDetailPage({
               <div className="flex flex-wrap gap-2">
                 {course.tags.map((tag) => (
                   <span
-                    key={tag}
                     className="px-3 py-1 rounded-full text-xs font-medium bg-purple-50 text-purple-700"
+                    key={tag}
                   >
                     {tag}
                   </span>
@@ -130,8 +130,8 @@ export default async function TutoringDetailPage({
                     <audio
                       controls
                       preload="none"
-                      src={a.url}
                       className="w-full"
+                      src={a.url}
                     >
                       {t('tutoring_detail_text_audio_unsupported_prefix')}
                       <a href={a.url}>
@@ -169,10 +169,10 @@ export default async function TutoringDetailPage({
                 {course.videos.map((v) => (
                   <li key={v.url}>
                     <a
-                      href={v.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-purple-600 hover:underline"
+                      href={v.url}
                     >
                       {v.title}
                     </a>
@@ -194,10 +194,10 @@ export default async function TutoringDetailPage({
                 {course.attachments.map((f) => (
                   <li key={f.url}>
                     <a
-                      href={f.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-purple-600 hover:underline"
+                      href={f.url}
                     >
                       {f.title}
                     </a>

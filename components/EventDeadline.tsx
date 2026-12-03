@@ -29,9 +29,9 @@ export class EventDeadline extends Component<EventDeadlineProps> {
     clearInterval(this.timer);
   }
 
-  render() {
-    const { event, variant } = this.props;
-    const upcoming = event.timeline
+  private get upcoming() {
+    const { event } = this.props;
+    return event.timeline
       .map((item, index) => ({
         index,
         time: DateTime.fromISO(item.deadline, {
@@ -40,6 +40,11 @@ export class EventDeadline extends Component<EventDeadlineProps> {
       }))
       .filter(({ time }) => time > this.state.now)
       .sort((a, b) => a.time - b.time);
+  }
+
+  render() {
+    const { event, variant } = this.props;
+    const upcoming = this.upcoming;
     const ended = upcoming.length === 0;
 
     if (variant === 'badge')

@@ -9,7 +9,6 @@ const BASE_TEXT = {
   'events.hint': '請嘗試調整篩選器或搜尋詞以查看更多活動。',
   'events.loading': '正在載入活動...',
   'catalog.loading': '正在載入目錄...',
-  'catalog.index': '查看完整目錄',
   'catalog.pageSize': '每頁筆數',
   'catalog.pageIndex': '頁碼',
   'catalog.apply': '前往',

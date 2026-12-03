@@ -47,7 +47,7 @@ export default async function RestaurantDetailPage({
               {t('restaurants_detail_text_back')}
             </Button>
           </Link>
-          <a href={DATA_EDIT_URL} target="_blank" rel="noopener noreferrer">
+          <a target="_blank" rel="noopener noreferrer" href={DATA_EDIT_URL}>
             <Button variant="outline" size="sm" className="gap-2">
               <Pencil className="w-4 h-4" />
               {t('restaurants_detail_text_edit_on_github')}
@@ -100,8 +100,8 @@ export default async function RestaurantDetailPage({
                 <ul className="flex flex-wrap gap-2">
                   {restaurant.tags.map((tag) => (
                     <li
-                      key={tag}
                       className="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 text-xs"
+                      key={tag}
                     >
                       {tag}
                     </li>
@@ -121,8 +121,8 @@ export default async function RestaurantDetailPage({
               <div className="flex flex-wrap gap-2">
                 {restaurant.social_values.map((value) => (
                   <span
-                    key={value}
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-50 text-cyan-700 text-xs"
+                    key={value}
                   >
                     {value}
                   </span>

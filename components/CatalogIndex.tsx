@@ -9,11 +9,9 @@ type CatalogKind = 'activities' | 'restaurants' | 'tutoring';
 export async function CatalogIndex({
   language,
   kind,
-  title,
 }: {
   language: LanguageCode;
   kind: CatalogKind;
-  title: string;
 }) {
   const entries =
     kind === 'activities'
@@ -41,8 +39,7 @@ export async function CatalogIndex({
           }));
 
   return (
-    <details className="container mx-auto px-4 py-4">
-      <summary>{title}</summary>
+    <section hidden aria-hidden="true" data-catalog-index={kind}>
       <ul>
         {entries.map((entry) => (
           <li key={entry.id}>
@@ -63,6 +60,6 @@ export async function CatalogIndex({
           </li>
         ))}
       </ul>
-    </details>
+    </section>
   );
 }

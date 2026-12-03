@@ -30,7 +30,11 @@ export default function ActivityList() {
   );
 }
 
-function ActivityContent({ model }: { model: CatalogModel<FlatEvent> }) {
+const ObservedActivityContent = observer(function ActivityContent({
+  model,
+}: {
+  model: CatalogModel<FlatEvent>;
+}) {
   const { currentLanguage, t } = useContext(I18nContext);
   const params = model.params;
   const { keywords, selectedCategory, selectedTags, timezone } =
@@ -150,6 +154,4 @@ function ActivityContent({ model }: { model: CatalogModel<FlatEvent> }) {
       </div>
     </div>
   );
-}
-
-const ObservedActivityContent = observer(ActivityContent);
+});

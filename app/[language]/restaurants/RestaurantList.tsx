@@ -46,7 +46,93 @@ export default function RestaurantList() {
   );
 }
 
-function RestaurantContent({
+function RestaurantCard({ restaurant }: { restaurant: BitesRestaurant }) {
+  const { currentLanguage: language, t } = useContext(I18nContext);
+  const { id, name, address, description, tags, food, accessibility } =
+    restaurant;
+  const types = accessibilityTypes(restaurant);
+  const markerUrl = `https://uri.amap.com/marker?${new URLSearchParams({ address, name })}`;
+  return (
+    <div className={styles.restaurantCard} data-accessibility={types.join(',')}>
+      <div className={styles.cardHeader}>
+        <h2 className={styles.restaurantName}>{name}</h2>
+        <div className={styles.accessibilityTags}>
+          {accessibility.deafFriendly && (
+            <span className={styles.tag}>
+              <span className={styles.icon}>👂</span>
+              {t('restaurants_list_text_tags_hearing')}
+            </span>
+          )}
+          {accessibility.blindFriendly && (
+            <span className={styles.tag}>
+              <span className={styles.icon}>👁️</span>
+              {t('restaurants_list_text_tags_visual')}
+            </span>
+          )}
+          {types.includes('wheelchair') && (
+            <span className={styles.tag}>
+              <span className={styles.icon}>♿</span>
+              {t('restaurants_list_text_tags_wheelchair')}
+            </span>
+          )}
+        </div>
+      </div>
+      <div className={styles.cardBody}>
+        <p className={styles.description}>{description}</p>
+        {tags.length > 0 && (
+          <div className={styles.features}>
+            <h3 className={styles.featuresTitle}>
+              {t('restaurants_list_text_labels_features')}
+            </h3>
+            <ul className={styles.featuresList}>
+              {tags.map((tag, i) => (
+                <li key={i}>{tag}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {food && food.length > 0 && (
+          <div className={styles.infoItem}>
+            <span className={styles.infoLabel}>
+              {t('restaurants_list_text_labels_food')}
+            </span>
+            <span>{food.map((f) => f.name).join('、')}</span>
+          </div>
+        )}
+        <div className={styles.infoSection}>
+          <div className={styles.infoItem}>
+            <span className={styles.infoLabel}>
+              {t('restaurants_list_text_labels_address')}
+            </span>
+            <span>{address}</span>
+            <a
+              className="ml-2 px-3 py-1 rounded-md text-white bg-gradient-to-r from-pink-600 via-pink-500 to-purple-600 hover:brightness-110 text-xs align-middle transition-all duration-200 flex items-center gap-1 shadow-sm hover:shadow-md"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t('restaurants_list_text_labels_navigate')}
+              href={markerUrl}
+            >
+              <MapPin className="h-3 w-3" />
+              {t('restaurants_list_text_labels_navigate')}
+            </a>
+          </div>
+        </div>
+        <div className={styles.detailButtonWrap}>
+          <Link
+            href={localizedPath(language, `/restaurants/${id}`)}
+            className={styles.detailButton}
+            title={t('restaurants_list_text_view_details_title')}
+          >
+            <span>{t('restaurants_list_text_view_details')}</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const ObservedRestaurantContent = observer(function RestaurantContent({
   model,
 }: {
   model: CatalogModel<BitesRestaurant>;
@@ -84,18 +170,18 @@ function RestaurantContent({
           </header>
 
           <form
-            key={model.search}
-            action={localizedPath(language, '/restaurants')}
             method="get"
             className="mb-4"
+            key={model.search}
+            action={localizedPath(language, '/restaurants')}
           >
             <div className="flex items-center gap-2">
               <input
                 type="text"
                 name="keywords"
-                defaultValue={keywords}
-                placeholder={t('restaurants_list_text_search_placeholder')}
                 className="flex-1 px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-400 text-sm"
+                placeholder={t('restaurants_list_text_search_placeholder')}
+                defaultValue={keywords}
               />
               {filter !== 'all' && (
                 <input type="hidden" name="filter" value={filter} />
@@ -127,105 +213,9 @@ function RestaurantContent({
                 {t('restaurants_list_text_no_results')}
               </div>
             ) : (
-              page.items.map((restaurant) => {
-                const types = accessibilityTypes(restaurant);
-                const { address, name } = restaurant;
-                const markerUrl = `https://uri.amap.com/marker?${new URLSearchParams({ address, name })}`;
-
-                return (
-                  <div
-                    className={styles.restaurantCard}
-                    key={restaurant.id}
-                    data-accessibility={types.join(',')}
-                  >
-                    <div className={styles.cardHeader}>
-                      <h2 className={styles.restaurantName}>
-                        {restaurant.name}
-                      </h2>
-                      <div className={styles.accessibilityTags}>
-                        {restaurant.accessibility.deafFriendly && (
-                          <span className={styles.tag}>
-                            <span className={styles.icon}>👂</span>
-                            {t('restaurants_list_text_tags_hearing')}
-                          </span>
-                        )}
-                        {restaurant.accessibility.blindFriendly && (
-                          <span className={styles.tag}>
-                            <span className={styles.icon}>👁️</span>
-                            {t('restaurants_list_text_tags_visual')}
-                          </span>
-                        )}
-                        {types.includes('wheelchair') && (
-                          <span className={styles.tag}>
-                            <span className={styles.icon}>♿</span>
-                            {t('restaurants_list_text_tags_wheelchair')}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <div className={styles.cardBody}>
-                      <p className={styles.description}>
-                        {restaurant.description}
-                      </p>
-                      {restaurant.tags.length > 0 && (
-                        <div className={styles.features}>
-                          <h3 className={styles.featuresTitle}>
-                            {t('restaurants_list_text_labels_features')}
-                          </h3>
-                          <ul className={styles.featuresList}>
-                            {restaurant.tags.map((tag, i) => (
-                              <li key={i}>{tag}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                      {restaurant.food && restaurant.food.length > 0 && (
-                        <div className={styles.infoItem}>
-                          <span className={styles.infoLabel}>
-                            {t('restaurants_list_text_labels_food')}
-                          </span>
-                          <span>
-                            {restaurant.food.map((f) => f.name).join('、')}
-                          </span>
-                        </div>
-                      )}
-                      <div className={styles.infoSection}>
-                        <div className={styles.infoItem}>
-                          <span className={styles.infoLabel}>
-                            {t('restaurants_list_text_labels_address')}
-                          </span>
-                          <span>{restaurant.address}</span>
-                          <a
-                            aria-label={t(
-                              'restaurants_list_text_labels_navigate',
-                            )}
-                            className="ml-2 px-3 py-1 rounded-md text-white bg-gradient-to-r from-pink-600 via-pink-500 to-purple-600 hover:brightness-110 text-xs align-middle transition-all duration-200 flex items-center gap-1 shadow-sm hover:shadow-md"
-                            href={markerUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <MapPin className="h-3 w-3" />
-                            {t('restaurants_list_text_labels_navigate')}
-                          </a>
-                        </div>
-                      </div>
-                      <div className={styles.detailButtonWrap}>
-                        <Link
-                          href={localizedPath(
-                            language,
-                            `/restaurants/${restaurant.id}`,
-                          )}
-                          className={styles.detailButton}
-                          title={t('restaurants_list_text_view_details_title')}
-                        >
-                          <span>{t('restaurants_list_text_view_details')}</span>
-                          <ArrowRight className="h-4 w-4" />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
+              page.items.map((restaurant) => (
+                <RestaurantCard key={restaurant.id} restaurant={restaurant} />
+              ))
             )}
           </div>
 
@@ -240,7 +230,7 @@ function RestaurantContent({
 
           <div className={styles.aboutSection}>
             <div className={styles.aboutHeader}>
-              <span className={styles.aboutIcon} aria-hidden="true">
+              <span aria-hidden="true" className={styles.aboutIcon}>
                 🍽️
               </span>
               <h2 className={styles.aboutTitle}>
@@ -257,6 +247,4 @@ function RestaurantContent({
       <FoodAIDialog catalog={restaurants} />
     </div>
   );
-}
-
-const ObservedRestaurantContent = observer(RestaurantContent);
+});

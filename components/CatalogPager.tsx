@@ -32,14 +32,14 @@ export function CatalogPager<T>({
 
   return (
     <form
-      key={model.search}
       method="get"
       className="m-0 flex flex-wrap items-center gap-2"
+      key={model.search}
     >
       {preserved.map(([name, value], index) => (
         <input
-          key={`${name}-${index}`}
           type="hidden"
+          key={`${name}-${index}`}
           name={name}
           value={value}
         />
@@ -48,22 +48,22 @@ export function CatalogPager<T>({
         className="w-20"
         type="number"
         name="pageSize"
-        aria-label={t('catalog.pageSize')}
-        defaultValue={pageSize}
         min={1}
         max={100}
         required
+        aria-label={t('catalog.pageSize')}
+        defaultValue={pageSize}
       />
       <span className="text-sm text-muted-foreground">×</span>
       <Input
         className="w-20"
         type="number"
         name="pageIndex"
+        min={1}
+        required
         aria-label={t('catalog.pageIndex')}
         defaultValue={pageIndex}
-        min={1}
         max={pageCount}
-        required
       />
       <Button type="submit" variant="outline" size="sm">
         {t('catalog.apply')}

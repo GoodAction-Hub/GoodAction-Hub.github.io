@@ -25,8 +25,12 @@ for (const [page, catalog, kind] of [
       const directory = join(root, language, page);
       const html = await readFile(join(directory, 'index.html'), 'utf8');
       assert.match(html, new RegExp(`<html\\b[^>]*lang="${language}"`));
-      const index = html.match(/<details\b[^>]*>[\s\S]*?<\/details>/)?.[0];
+      const index = html.match(
+        /<section\b(?=[^>]*\bdata-catalog-index=)[^>]*>[\s\S]*?<\/section>/,
+      )?.[0];
       assert.ok(index, `${language}/${page} is missing the catalog index`);
+      assert.match(index, /^<section\b[^>]*\shidden(?:=""|(?=[\s>]))/);
+      assert.match(index, /^<section\b[^>]*\saria-hidden="true"/);
       assert.equal((index.match(/<li>/g) ?? []).length, ids.length);
 
       for (const id of ids) {

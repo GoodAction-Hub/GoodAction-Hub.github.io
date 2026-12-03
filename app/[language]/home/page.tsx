@@ -29,8 +29,8 @@ export default async function HomeSelectorPage({
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           <Link
-            href={localizedPath(language, '/activities')}
             className="group block h-full"
+            href={localizedPath(language, '/activities')}
           >
             <Card className="h-full min-h-[200px] overflow-hidden border-pink-200 hover:border-pink-400 transition-colors">
               <CardContent className="p-6 h-full">
@@ -52,8 +52,8 @@ export default async function HomeSelectorPage({
           </Link>
 
           <Link
-            href={localizedPath(language, '/restaurants')}
             className="group block h-full"
+            href={localizedPath(language, '/restaurants')}
           >
             <Card className="h-full min-h-[200px] overflow-hidden border-purple-200 hover:border-purple-400 transition-colors">
               <CardContent className="p-6 h-full">
@@ -75,8 +75,8 @@ export default async function HomeSelectorPage({
           </Link>
 
           <Link
-            href={localizedPath(language, '/tutoring')}
             className="group block h-full"
+            href={localizedPath(language, '/tutoring')}
           >
             <Card className="h-full min-h-[200px] overflow-hidden border-cyan-200 hover:border-cyan-400 transition-colors">
               <CardContent className="p-6 h-full">
@@ -102,11 +102,11 @@ export default async function HomeSelectorPage({
       <div className="flex justify-center mt-12 mb-8">
         <Image
           src="/Lark-group.png"
-          alt={t('home.qr.alt')}
           width={192}
           height={192}
           className="w-48 object-contain"
           unoptimized
+          alt={t('home.qr.alt')}
         />
       </div>
     </div>

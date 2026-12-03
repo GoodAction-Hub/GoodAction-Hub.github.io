@@ -23,9 +23,10 @@ export default defineConfig({
   plugins: [
     patchCssModules({ exportMode: 'default' }),
     swc.vite({
-      include: /[\\/]lib[\\/].*Model\.ts$/,
+      include:
+        /(?:[\\/]lib[\\/].*Model\.ts|[\\/]components[\\/](?:CatalogView|FoodAIDialog)\.tsx)$/,
       jsc: {
-        parser: { syntax: 'typescript', decorators: true },
+        parser: { syntax: 'typescript', tsx: true, decorators: true },
         transform: { decoratorVersion: '2023-11' },
         target: 'es2022',
       },

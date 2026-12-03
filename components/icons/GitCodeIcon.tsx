@@ -1,7 +1,7 @@
 import { FC } from 'react';
 
 export const GitCodeIcon: FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} fill="currentColor" viewBox="0 0 28 28">
+  <svg fill="currentColor" viewBox="0 0 28 28" className={className}>
     <path
       fillRule="evenodd"
       clipRule="evenodd"

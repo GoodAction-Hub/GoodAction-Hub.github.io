@@ -1,4 +1,4 @@
-import { action, observable, runInAction } from 'mobx';
+import { action, observable } from 'mobx';
 
 import { parsePage } from './pagination';
 
@@ -50,10 +50,26 @@ export class CatalogModel<T> {
     }
   };
 
-  private readonly onEntryChange = action(() => {
+  private readonly onEntryChange = () => {
     const url = navigation.currentEntry?.url;
-    if (url) this.search = new URL(url).search;
-  });
+    if (url) this.setSearch(new URL(url).search);
+  };
+
+  @action
+  private setSearch(search: string) {
+    this.search = search;
+  }
+
+  @action
+  private setItems(items: T[]) {
+    this.items = items;
+    this.status = 'ready';
+  }
+
+  @action
+  private setError() {
+    this.status = 'error';
+  }
 
   async connect() {
     this.active = true;
@@ -64,15 +80,10 @@ export class CatalogModel<T> {
       navigation.addEventListener('currententrychange', this.onEntryChange);
       this.onEntryChange();
       const items = await this.load();
-      if (this.active) {
-        runInAction(() => {
-          this.items = items;
-          this.status = 'ready';
-        });
-      }
+      if (this.active) this.setItems(items);
     } catch (error) {
       console.error('Failed to load catalog or initialize navigation:', error);
-      if (this.active) runInAction(() => (this.status = 'error'));
+      if (this.active) this.setError();
     }
   }
 
@@ -84,9 +95,11 @@ export class CatalogModel<T> {
     }
   }
 
-  navigate(url: string) {
-    void navigation.navigate(url).finished?.catch((error: unknown) => {
+  async navigate(url: string) {
+    try {
+      await navigation.navigate(url).finished;
+    } catch (error) {
       console.error('Navigation failed:', error);
-    });
+    }
   }
 }

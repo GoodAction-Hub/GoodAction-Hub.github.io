@@ -8,7 +8,7 @@ allowBuilds:
   core-js: true
   esbuild: true
   onnxruntime-node: false
-  protobufjs: false
+  protobufjs: true
   sharp: true
   unrs-resolver: true
   workerd: true

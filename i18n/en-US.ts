@@ -11,7 +11,6 @@ const BASE_TEXT = {
     'Try adjusting the filters or search terms to see more events.',
   'events.loading': 'Loading events...',
   'catalog.loading': 'Loading catalog...',
-  'catalog.index': 'View the complete catalog',
   'catalog.pageSize': 'Items per page',
   'catalog.pageIndex': 'Page',
   'catalog.apply': 'Go',

@@ -21,13 +21,11 @@ self.onmessage = async ({ data }: MessageEvent<RecommendationRequest>) => {
         dtype: 'q8',
         device: 'wasm',
         use_external_data_format: true,
-        progress_callback: (progress) => {
-          if (
-            progress.status === 'progress' &&
-            progress.file.endsWith('model_quantized.onnx_data') &&
-            progress.total > 0
-          ) {
-            self.postMessage({ type: 'progress', value: progress.progress });
+        progress_callback: (info) => {
+          if (info.status === 'progress') {
+            const { file, total, progress } = info;
+            if (file.endsWith('model_quantized.onnx_data') && total > 0)
+              self.postMessage({ type: 'progress', value: progress });
           }
         },
       },
@@ -35,15 +33,16 @@ self.onmessage = async ({ data }: MessageEvent<RecommendationRequest>) => {
 
     self.postMessage({ type: 'ranking' });
     const options = { pooling: 'cls', normalize: true } as const;
+    const { preferences, documents } = data;
     const query = await extractor(
-      `为这个句子生成表示以用于检索相关文章：${data.preferences}`,
+      `为这个句子生成表示以用于检索相关文章：${preferences}`,
       options,
     );
     const queryVector = Array.from(query.data, Number);
     query.dispose();
 
     const scores: number[] = [];
-    for (const document of data.documents) {
+    for (const document of documents) {
       let vector = documentVectors.get(document);
       if (!vector) {
         const embedding = await extractor(document, options);
@@ -52,7 +51,11 @@ self.onmessage = async ({ data }: MessageEvent<RecommendationRequest>) => {
         documentVectors.set(document, vector);
       }
       if (vector.length !== queryVector.length) {
-        throw new Error('Embedding dimensions do not match');
+        console.error(
+          'Local recommendation failed: embedding dimensions do not match',
+        );
+        self.postMessage({ type: 'error' });
+        return;
       }
       scores.push(
         vector.reduce(

@@ -24,7 +24,11 @@ export default function RecommendList() {
   );
 }
 
-function RecommendContent({ model }: { model: CatalogModel<FlatEvent> }) {
+const ObservedRecommendContent = observer(function RecommendContent({
+  model,
+}: {
+  model: CatalogModel<FlatEvent>;
+}) {
   const { t } = useContext(I18nContext);
   const recommendations = filterEvents(model.items, model.params, true);
 
@@ -49,6 +53,4 @@ function RecommendContent({ model }: { model: CatalogModel<FlatEvent> }) {
       </div>
     </div>
   );
-}
-
-const ObservedRecommendContent = observer(RecommendContent);
+});

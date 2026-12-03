@@ -1,4 +1,4 @@
-import { action, observable, runInAction } from 'mobx';
+import { action, observable } from 'mobx';
 
 import { filterBitesCatalog, type BitesRestaurant } from './bitesCatalog';
 
@@ -21,7 +21,7 @@ export class FoodRecommendationModel {
   @observable accessor notice: Notice = null;
   @observable accessor results: BitesRestaurant[] = [];
 
-  private worker: Worker | undefined;
+  private worker?: Worker;
   private generation = 0;
 
   @action
@@ -55,6 +55,62 @@ export class FoodRecommendationModel {
   }
 
   @action
+  private fallback(
+    error: unknown,
+    candidates: BitesRestaurant[],
+    worker?: Worker,
+  ) {
+    console.error('Local recommendation worker failed:', error);
+    worker?.terminate();
+    if (this.worker === worker) this.worker = undefined;
+    this.status = 'idle';
+    this.progress = null;
+    this.results = candidates.slice(0, 5);
+    this.notice = 'fallback';
+  }
+
+  @action
+  private handleMessage(
+    { data }: MessageEvent<WorkerMessage>,
+    worker: Worker,
+    candidates: BitesRestaurant[],
+  ) {
+    if (data.type === 'progress') {
+      this.progress = Math.round(data.value);
+    } else if (data.type === 'ranking') {
+      this.status = 'ranking';
+    } else if (data.type === 'result') {
+      if (
+        data.scores.length !== candidates.length ||
+        data.scores.some((score) => !Number.isFinite(score))
+      ) {
+        this.fallback(
+          new Error('Invalid recommendation scores'),
+          candidates,
+          worker,
+        );
+        return;
+      }
+      this.results = candidates
+        .map((restaurant, index) => ({
+          restaurant,
+          score: data.scores[index],
+        }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5)
+        .map(({ restaurant }) => restaurant);
+      this.status = 'idle';
+      this.progress = null;
+    } else {
+      this.fallback(
+        new Error('Model loading or inference failed'),
+        candidates,
+        worker,
+      );
+    }
+  }
+
+  @action
   async submit(catalog: BitesRestaurant[]) {
     if (this.status !== 'idle' || !this.location.trim()) return;
 
@@ -78,55 +134,27 @@ export class FoodRecommendationModel {
     this.status = 'loading';
     this.progress = null;
     const generation = ++this.generation;
+    if (import.meta.env.SSR) {
+      this.fallback(
+        new Error('Worker is only available in the browser'),
+        candidates,
+      );
+      return;
+    }
     try {
       if (!this.worker) {
-        if (import.meta.env.SSR)
-          throw new Error('Worker is only available in the browser');
         const { createFoodRecommendationWorker } =
           await import('./createFoodRecommendationWorker');
         if (generation !== this.generation) return;
         this.worker = createFoodRecommendationWorker();
       }
       const worker = this.worker;
-      const fallback = action((error: unknown) => {
-        console.error('Local recommendation worker failed:', error);
-        worker.terminate();
-        if (this.worker === worker) this.worker = undefined;
-        this.status = 'idle';
-        this.progress = null;
-        this.results = candidates.slice(0, 5);
-        this.notice = 'fallback';
-      });
-
-      worker.onerror = (event) => fallback(event.message);
-      worker.onmessageerror = (event) => fallback(event);
-      worker.onmessage = action(({ data }: MessageEvent<WorkerMessage>) => {
-        if (data.type === 'progress') {
-          this.progress = Math.round(data.value);
-        } else if (data.type === 'ranking') {
-          this.status = 'ranking';
-        } else if (data.type === 'result') {
-          if (
-            data.scores.length !== candidates.length ||
-            data.scores.some((score) => !Number.isFinite(score))
-          ) {
-            fallback(new Error('Invalid recommendation scores'));
-            return;
-          }
-          this.results = candidates
-            .map((restaurant, index) => ({
-              restaurant,
-              score: data.scores[index],
-            }))
-            .sort((a, b) => b.score - a.score)
-            .slice(0, 5)
-            .map(({ restaurant }) => restaurant);
-          this.status = 'idle';
-          this.progress = null;
-        } else {
-          fallback(new Error('Model loading or inference failed'));
-        }
-      });
+      worker.onerror = ({ message }) =>
+        this.fallback(message, candidates, worker);
+      worker.onmessageerror = (event) =>
+        this.fallback(event, candidates, worker);
+      worker.onmessage = (event) =>
+        this.handleMessage(event, worker, candidates);
       worker.postMessage({
         preferences: this.preferences.trim(),
         documents: candidates.map((restaurant) =>
@@ -141,12 +169,7 @@ export class FoodRecommendationModel {
       });
     } catch (error) {
       if (generation !== this.generation) return;
-      console.error('Could not start local recommendation:', error);
-      runInAction(() => {
-        this.cancel();
-        this.results = candidates.slice(0, 5);
-        this.notice = 'fallback';
-      });
+      this.fallback(error, candidates, this.worker);
     }
   }
 }

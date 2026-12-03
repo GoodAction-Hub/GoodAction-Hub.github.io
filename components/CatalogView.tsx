@@ -1,6 +1,6 @@
 'use client';
 
-import { Observer } from 'mobx-react';
+import { observer } from 'mobx-react';
 import { Component, type ReactNode } from 'react';
 
 import { I18nContext } from '@/i18n/context';
@@ -11,6 +11,7 @@ interface CatalogViewProps<T> {
   children: (model: CatalogModel<T>) => ReactNode;
 }
 
+@observer
 export class CatalogView<T> extends Component<CatalogViewProps<T>> {
   static contextType = I18nContext;
   declare context: React.ContextType<typeof I18nContext>;
@@ -25,16 +26,10 @@ export class CatalogView<T> extends Component<CatalogViewProps<T>> {
   }
 
   render() {
-    return (
-      <Observer>
-        {() => {
-          if (this.model.status === 'loading')
-            return <p role="status">{this.context.t('catalog.loading')}</p>;
-          if (this.model.status === 'error')
-            return <p role="alert">{this.context.t('recommend.loadFailed')}</p>;
-          return this.props.children(this.model);
-        }}
-      </Observer>
-    );
+    if (this.model.status === 'loading')
+      return <p role="status">{this.context.t('catalog.loading')}</p>;
+    if (this.model.status === 'error')
+      return <p role="alert">{this.context.t('recommend.loadFailed')}</p>;
+    return this.props.children(this.model);
   }
 }

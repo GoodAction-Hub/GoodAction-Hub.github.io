@@ -81,7 +81,7 @@ export default async function EventDetailPage({
               {t('activities_detail_text_back_to_list')}
             </Button>
           </Link>
-          <a href={DATA_EDIT_URL} target="_blank" rel="noopener noreferrer">
+          <a target="_blank" rel="noopener noreferrer" href={DATA_EDIT_URL}>
             <Button variant="outline" size="sm" className="gap-2">
               <Pencil className="w-4 h-4" />
               {t('activities_detail_text_edit_on_github')}
@@ -108,18 +108,18 @@ export default async function EventDetailPage({
                   {event.year}
                 </Badge>
                 <EventDeadline
+                  variant="badge"
                   event={event}
                   initialTime={initialTime}
-                  variant="badge"
                 />
               </div>
 
               <div className="flex items-start gap-2">
                 <Link
-                  href={event.link}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:underline flex items-center gap-1 group"
+                  href={event.link}
                 >
                   <h1 className="text-2xl font-bold leading-tight break-words underline">
                     {item.title}
@@ -137,7 +137,7 @@ export default async function EventDetailPage({
             {item.tags.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {item.tags.map((tag) => (
-                  <Badge key={tag} variant="outline" className="text-xs">
+                  <Badge variant="outline" className="text-xs" key={tag}>
                     {tag}
                   </Badge>
                 ))}
@@ -174,9 +174,9 @@ export default async function EventDetailPage({
                 <div className="absolute left-[10%] right-[10%] h-0.5 bg-gray-300 top-1/2 -translate-y-1/2" />
                 <div className="relative w-full h-full">
                   <EventDeadline
+                    variant="timeline"
                     event={event}
                     initialTime={initialTime}
-                    variant="timeline"
                   />
                 </div>
               </div>

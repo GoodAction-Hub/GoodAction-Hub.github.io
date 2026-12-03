@@ -36,9 +36,9 @@ export function MainNav() {
       <div className="container mx-auto px-4 py-3 flex items-center justify-between gap-3">
         {/* Logo */}
         <Link
-          href={localizedPath(currentLanguage, '/')}
           className="inline-flex items-center gap-2 shrink-0 group"
           aria-label="GoodActionHub"
+          href={localizedPath(currentLanguage, '/')}
           onClick={() => setOpen(false)}
         >
           <Image
