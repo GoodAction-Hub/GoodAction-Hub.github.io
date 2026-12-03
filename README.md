@@ -2,8 +2,6 @@
 
 GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开源站点，包含两大模块：
 
-[![CI & CD][1]][2]
-
 [![Open in GitHub Codespaces][3]][4]
 [![Open in Gitpod][5]][6]
 
@@ -66,7 +64,7 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
 
 ### 环境准备
 
-本项目使用 PNPM 管理依赖，使用 [ViNext][14] 和 Vite 将 Next.js App Router 导出为静态站点。Node.js 和 PNPM 版本请与 [部署工作流][15] 保持一致。
+本项目使用 PNPM 管理依赖，使用 [ViNext][14] 和 Vite 将 Next.js App Router 导出为静态站点。开发和部署使用 Node.js 26 和 PNPM 12。
 
 ### 本地启动
 
@@ -119,14 +117,9 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
 - 构建：`pnpm build`，下载数据并将完整静态站点导出到 `dist/client`。
 - 本地验证静态站点：`npm start`；构建并预览：`pnpm preview`。
 - 类型检查：`npm test`。
-- Cloudflare Pages Git 集成：构建命令 `pnpm build`，输出目录 `dist/client`；
-  不要配置 Worker 部署命令或 Pages Functions。
-- GitHub Actions：先创建 Pages 项目，将其生产分支设为仓库默认分支；配置
-  `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN`，以及可选的仓库变量
-  `CLOUDFLARE_PAGES_PROJECT`（默认 `goodaction-hub`）。API Token 需要目标账户的
-  **Cloudflare Pages / Edit** 权限。默认分支发布生产版本，
-  其他分支发布 Pages 预览；工作流也会每天重新构建默认分支以更新数据。
-  不要同时启用两个自动部署集成。
+- Cloudflare Pages Git 集成：通过 Cloudflare GitHub App 连接仓库，设置生产分支、
+  构建命令 `pnpm build` 和输出目录 `dist/client`；不要配置 Worker 部署命令或
+  Pages Functions。数据仓库更新不会自动触发本站构建，需重新部署以更新快照。
 - 手动构建并部署至名为 `goodaction-hub` 的 Pages 项目：`pnpm deploy`。
 
 站点没有服务端 API、Pages Functions 或运行时 Worker。静态页面、JS、CSS、图片和字体
@@ -152,8 +145,6 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
 - **状态管理**: [Zustand][12]
 - **搜索**: [Fuse.js][13]
 
-[1]: https://github.com/GoodAction-Hub/GoodAction-Hub.github.io/actions/workflows/deploy.yml/badge.svg
-[2]: https://github.com/GoodAction-Hub/GoodAction-Hub.github.io/actions/workflows/deploy.yml
 [3]: https://github.com/codespaces/badge.svg
 [4]: https://codespaces.new/GoodAction-Hub/GoodAction-Hub.github.io
 [5]: https://gitpod.io/button/open-in-gitpod.svg
@@ -166,4 +157,3 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
 [12]: https://github.com/pmndrs/zustand
 [13]: https://github.com/krisk/fuse
 [14]: https://github.com/cloudflare/vinext
-[15]: .github/workflows/deploy.yml
