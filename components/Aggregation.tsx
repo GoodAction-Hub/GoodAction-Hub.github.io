@@ -25,15 +25,15 @@ export const Aggregation: FC<AggregationProps> = ({
 
       {/* Input field */}
       <input
+        className="flex-1 bg-transparent placeholder-white/60 text-white text-lg md:text-xl outline-none px-6"
         type="text"
         name="keywords"
-        className="flex-1 bg-transparent placeholder-white/60 text-white text-lg md:text-xl outline-none px-6"
         placeholder={searchPlaceholder}
       />
       {/* Submit button */}
       <button
-        type="submit"
         className="ml-4 rounded-full bg-white/20 hover:bg-white/30 p-3 flex items-center justify-center transition-colors"
+        type="submit"
         aria-label={searchAriaLabel}
       >
         <Search className="w-5 h-5 text-white" />

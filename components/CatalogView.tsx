@@ -26,10 +26,16 @@ export class CatalogView<T> extends Component<CatalogViewProps<T>> {
   }
 
   render() {
-    if (this.model.status === 'loading')
-      return <p role="status">{this.context.t('catalog.loading')}</p>;
-    if (this.model.status === 'error')
-      return <p role="alert">{this.context.t('recommend.loadFailed')}</p>;
-    return this.props.children(this.model);
+    const { t } = this.context,
+      { children } = this.props,
+      { status } = this.model;
+
+    return status === 'loading' ? (
+      <p role="status">{t('catalog.loading')}</p>
+    ) : status === 'error' ? (
+      <p role="alert">{t('recommend.loadFailed')}</p>
+    ) : (
+      children(this.model)
+    );
   }
 }

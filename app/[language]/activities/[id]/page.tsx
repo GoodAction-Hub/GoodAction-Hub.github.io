@@ -28,7 +28,7 @@ const DATA_EDIT_URL =
 
 export async function generateStaticParams() {
   const data = await fetchActivitiesCatalog();
-  return data.flatMap((item) => item.events.map(({ id }) => ({ id })));
+  return data.flatMap(({ events }) => events.map(({ id }) => ({ id })));
 }
 
 async function findActivity(id: string) {
@@ -116,9 +116,9 @@ export default async function EventDetailPage({
 
               <div className="flex items-start gap-2">
                 <Link
+                  className="hover:underline flex items-center gap-1 group"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:underline flex items-center gap-1 group"
                   href={event.link}
                 >
                   <h1 className="text-2xl font-bold leading-tight break-words underline">
@@ -137,7 +137,7 @@ export default async function EventDetailPage({
             {item.tags.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {item.tags.map((tag) => (
-                  <Badge variant="outline" className="text-xs" key={tag}>
+                  <Badge key={tag} variant="outline" className="text-xs">
                     {tag}
                   </Badge>
                 ))}

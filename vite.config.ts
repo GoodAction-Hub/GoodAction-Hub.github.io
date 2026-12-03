@@ -5,6 +5,14 @@ import { patchCssModules } from 'vite-css-modules';
 import swc from 'unplugin-swc';
 import path from 'node:path';
 
+const swcPlugin = swc.vite({
+  jsc: {
+    parser: { syntax: 'typescript', decorators: true, tsx: true },
+    transform: { decoratorVersion: '2023-11' },
+    target: 'es2022',
+  },
+});
+
 export default defineConfig({
   worker: {
     format: 'es',
@@ -14,25 +22,14 @@ export default defineConfig({
         enforce: 'pre',
         transform(code, id) {
           if (!id.includes('/@huggingface/transformers/dist/')) return;
-          // vinext folds `typeof window` as a page global even in Web Workers.
+          // ViNext folds `typeof window` as a page global even in Web Workers.
           return code.replaceAll('typeof window', 'typeof globalThis.window');
         },
       },
+      swcPlugin,
     ],
   },
-  plugins: [
-    patchCssModules({ exportMode: 'default' }),
-    swc.vite({
-      include:
-        /(?:[\\/]lib[\\/].*Model\.ts|[\\/]components[\\/](?:CatalogView|FoodAIDialog)\.tsx)$/,
-      jsc: {
-        parser: { syntax: 'typescript', tsx: true, decorators: true },
-        transform: { decoratorVersion: '2023-11' },
-        target: 'es2022',
-      },
-    }),
-    vinext(),
-  ],
+  plugins: [patchCssModules({ exportMode: 'default' }), swcPlugin, vinext()],
   css: {
     modules: {
       generateScopedName(name: string, filename: string) {

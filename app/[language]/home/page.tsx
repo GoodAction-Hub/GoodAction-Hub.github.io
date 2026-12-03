@@ -101,12 +101,12 @@ export default async function HomeSelectorPage({
 
       <div className="flex justify-center mt-12 mb-8">
         <Image
-          src="/Lark-group.png"
+          className="w-48 object-contain"
           width={192}
           height={192}
-          className="w-48 object-contain"
-          unoptimized
+          src="/Lark-group.png"
           alt={t('home.qr.alt')}
+          unoptimized
         />
       </div>
     </div>

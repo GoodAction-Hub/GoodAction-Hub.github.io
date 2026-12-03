@@ -102,7 +102,7 @@ const BASE_TEXT = {
   'bites.labels.highlights': '特色：',
   'bites.ai_dialog.title': '輸入地點與偏好，讓 AI 美食推薦官推薦餐廳',
   'bites.ai_dialog.description':
-    '在瀏覽器中按中文偏好排序餐廳，首次使用需下載約 24 MB 的模型。結果僅供參考，請核實無障礙設施及其他需求。',
+    '在瀏覽器中按中文偏好排序餐廳，首次使用需下載約 46 MB 的模型和執行環境。結果僅供參考，請核實無障礙設施及其他需求。',
   'bites.ai_dialog.labels.location': '地點',
   'bites.ai_dialog.labels.preferences': '美食偏好',
   'bites.ai_dialog.labels.accessibility': '無障礙條件',

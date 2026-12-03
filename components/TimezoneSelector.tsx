@@ -83,8 +83,8 @@ export const TimezoneSelector: FC<TimezoneSelectorProps> = observer(
               <div className="absolute z-50 mt-1 bg-white border rounded-md shadow-lg w-80 max-h-80 overflow-y-auto">
                 <div className="p-2">
                   <Input
-                    type="text"
                     className="mb-2"
+                    type="text"
                     placeholder={t('filter.searchTimezone')}
                     value={searchTimeZone}
                     onChange={({ target }) => setSearchTimeZone(target.value)}
@@ -114,9 +114,9 @@ export const TimezoneSelector: FC<TimezoneSelectorProps> = observer(
           </div>
 
           <Button
+            className="whitespace-nowrap"
             variant="outline"
             size="sm"
-            className="whitespace-nowrap"
             onClick={() => {
               if (onChange) onChange(detectCurrentTimezone());
               else detectUserTimezone();

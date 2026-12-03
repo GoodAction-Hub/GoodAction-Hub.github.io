@@ -12,6 +12,7 @@ import { I18nContext } from '@/i18n/context';
 export const SwitchLanguage = observer(() => {
   const i18n = useContext(I18nContext);
   const { currentLanguage } = i18n;
+
   const handleChange = (value: LanguageCode) => {
     const pathname = window.location.pathname.replace(/^\/[^/]+/, `/${value}`);
     // ViNext's static client router retains the previous language layout.

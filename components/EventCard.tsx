@@ -143,9 +143,9 @@ export const EventCard: FC<EventCardProps> = observer(
                       </div>
                       <div className="flex items-start gap-2 flex-wrap">
                         <Link
+                          className="hover:underline flex items-center gap-1"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="hover:underline flex items-center gap-1"
                           href={event.link}
                         >
                           <h2 className="text-xl font-semibold leading-tight break-words underline">
@@ -186,7 +186,7 @@ export const EventCard: FC<EventCardProps> = observer(
               {/* 标签 */}
               <div className="flex flex-wrap gap-1.5">
                 {item.tags.map((tag) => (
-                  <Badge variant="outline" className="text-xs" key={tag}>
+                  <Badge key={tag} variant="outline" className="text-xs">
                     {tag}
                   </Badge>
                 ))}

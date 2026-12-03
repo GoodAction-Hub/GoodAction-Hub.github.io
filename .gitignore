@@ -20,6 +20,7 @@ yarn.lock
 /out/
 /.open-next/
 /generated/
+/public/models/
 
 # production
 /build

@@ -113,8 +113,8 @@ export const FilterBar: FC<FilterBarProps> = observer(
     return (
       <div className="space-y-5">
         <form
-          method="get"
           className="space-y-4"
+          method="get"
           action={localizedPath(currentLanguage, '/activities')}
         >
           <div className="relative group">
@@ -122,9 +122,9 @@ export const FilterBar: FC<FilterBarProps> = observer(
             <div className="relative bg-white rounded-xl shadow-lg border-2 border-gray-200 hover:border-blue-400 focus-within:border-blue-500 transition-all duration-300 hover:shadow-xl focus-within:shadow-2xl">
               <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 w-6 h-6 group-hover:text-blue-500 group-focus-within:text-blue-600 transition-colors duration-300" />
               <Input
+                className="pl-14 pr-6 py-3 sm:py-4 text-base sm:text-xl md:text-2xl font-medium bg-transparent border-0 rounded-xl placeholder:text-base sm:placeholder:text-xl md:placeholder:text-2xl placeholder:text-gray-400 focus:ring-0 focus:outline-none h-12 sm:h-14 md:h-16 text-gray-800"
                 type="text"
                 name="keywords"
-                className="pl-14 pr-6 py-3 sm:py-4 text-base sm:text-xl md:text-2xl font-medium bg-transparent border-0 rounded-xl placeholder:text-base sm:placeholder:text-xl md:placeholder:text-2xl placeholder:text-gray-400 focus:ring-0 focus:outline-none h-12 sm:h-14 md:h-16 text-gray-800"
                 placeholder={t('activities_list_text_search_placeholder')}
                 defaultValue={keywords}
               />
@@ -132,7 +132,7 @@ export const FilterBar: FC<FilterBarProps> = observer(
                 <input type="hidden" name="category" value={selectedCategory} />
               )}
               {selectedTags.map((tag) => (
-                <input type="hidden" name="tag" key={tag} value={tag} />
+                <input key={tag} type="hidden" name="tag" value={tag} />
               ))}
               {selectedTimezone !== DEFAULT_TIMEZONE && (
                 <input type="hidden" name="timezone" value={selectedTimezone} />

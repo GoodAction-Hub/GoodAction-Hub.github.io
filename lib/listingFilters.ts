@@ -105,7 +105,9 @@ export const FILTER_OPTIONS = [
   'cognitive',
 ] as const satisfies readonly FilterType[];
 
-export function accessibilityTypes(restaurant: BitesRestaurant): FilterType[] {
+export function accessibilityTypes(
+  restaurant: Pick<BitesRestaurant, 'accessibility' | 'tags'>,
+): FilterType[] {
   const types: FilterType[] = [];
   if (restaurant.accessibility.deafFriendly) types.push('hearing');
   if (restaurant.accessibility.blindFriendly) types.push('visual');

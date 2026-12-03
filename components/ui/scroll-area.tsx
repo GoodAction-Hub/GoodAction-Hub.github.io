@@ -21,8 +21,8 @@ const ScrollArea = React.forwardRef<
   >
     {/* 允许外部通过 viewportRef 获取 Viewport DOM 元素，实现溢出检测和自动滚动等功能 */}
     <ScrollAreaPrimitive.Viewport
-      className="h-full w-full rounded-[inherit]"
       ref={viewportRef}
+      className="h-full w-full rounded-[inherit]"
     >
       {children}
     </ScrollAreaPrimitive.Viewport>

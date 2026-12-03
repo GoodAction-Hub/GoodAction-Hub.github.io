@@ -66,7 +66,7 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
 
 ### 环境准备
 
-本项目使用 PNPM 管理依赖，使用 [ViNext][14] 和 Vite 将 Next.js App Router 导出为静态站点。Node.js 和 PNPM 版本请与 [部署工作流](.github/workflows/deploy.yml) 保持一致。
+本项目使用 PNPM 管理依赖，使用 [ViNext][14] 和 Vite 将 Next.js App Router 导出为静态站点。Node.js 和 PNPM 版本请与 [部署工作流][15] 保持一致。
 
 ### 本地启动
 
@@ -109,8 +109,8 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
 
 餐厅推荐在浏览器内使用 Transformers.js 和 BGE-small-zh-v1.5 中文向量模型，
 不再调用星火或推荐 API。打开餐厅页面的「AI 美食推荐官」，输入城市和中文偏好
-即可测试；首次排序需从 Hugging Face 下载约 24 MB 模型权重及其他资源，后续缓存
-取决于浏览器。模型不可用时会提示并展示普通筛选结果。语义排序不能保证预算、
+即可测试；首次排序从站点静态资源下载约 24 MB 模型及约 22 MB ONNX 运行时，
+后续缓存取决于浏览器。模型不可用时会提示并展示普通筛选结果。语义排序不能保证预算、
 否定条件或无障碍设施准确，实际使用前请核实餐厅信息。
 
 ### 部署与运维
@@ -131,6 +131,12 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
 站点没有服务端 API、Pages Functions 或运行时 Worker。静态页面、JS、CSS、图片和字体
 直接由 Pages 提供；`public/_redirects` 保留旧路径跳转。构建必须能访问数据仓库，
 下载失败会中止部署，避免发布空目录。
+
+安装依赖时会从 Hugging Face 下载固定版本的模型到 `public/models`，校验 SHA-256，
+并复制已安装依赖中的 ONNX 运行时；这些文件不提交 Git，会随静态站点一起发布。
+安装环境无法访问 Hugging Face 时，可设置 `HF_ENDPOINT` 为兼容的镜像地址；
+下载内容仍须通过校验。构建或开发启动前会检查资源，跳过安装脚本时需手动运行
+`node scripts/download-model.mjs`。部署前请核验模型及转换产物的分发许可。
 
 ### 反馈与支持
 
@@ -159,3 +165,4 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
 [12]: https://github.com/pmndrs/zustand
 [13]: https://github.com/krisk/fuse
 [14]: https://github.com/cloudflare/vinext
+[15]: .github/workflows/deploy.yml

@@ -2,7 +2,7 @@
 
 import { Loader2, WandSparkles } from 'lucide-react';
 import { observer } from 'mobx-react';
-import { Component, type ContextType } from 'react';
+import { Component, type ContextType, type FC } from 'react';
 
 import {
   Dialog,
@@ -23,23 +23,25 @@ import type { BitesRestaurant } from '@/lib/bitesCatalog';
 import { FoodRecommendationModel } from '@/lib/FoodRecommendationModel';
 import { cn } from '@/lib/utils';
 
-function RecommendationCard({ restaurant }: { restaurant: BitesRestaurant }) {
-  const { name, address, tags, description } = restaurant;
-  return (
-    <div className="space-y-1">
-      <div className="font-semibold text-base">{name}</div>
-      <div className="text-sm text-gray-600">{address}</div>
-      <div className="flex flex-wrap gap-2">
-        {tags.map((tag) => (
-          <Badge variant="secondary" key={tag}>
-            {tag}
-          </Badge>
-        ))}
-      </div>
-      <div className="text-sm text-gray-700">{description}</div>
+const RecommendationCard: FC<BitesRestaurant> = ({
+  name,
+  address,
+  tags,
+  description,
+}) => (
+  <div className="space-y-1">
+    <div className="font-semibold text-base">{name}</div>
+    <div className="text-sm text-gray-600">{address}</div>
+    <div className="flex flex-wrap gap-2">
+      {tags.map((tag) => (
+        <Badge variant="secondary" key={tag}>
+          {tag}
+        </Badge>
+      ))}
     </div>
-  );
-}
+    <div className="text-sm text-gray-700">{description}</div>
+  </div>
+);
 
 @observer
 export class FoodAIDialog extends Component<{ catalog: BitesRestaurant[] }> {
@@ -169,10 +171,7 @@ export class FoodAIDialog extends Component<{ catalog: BitesRestaurant[] }> {
             <Card>
               <CardContent className="space-y-4">
                 {model.results.map((restaurant) => (
-                  <RecommendationCard
-                    key={restaurant.id}
-                    restaurant={restaurant}
-                  />
+                  <RecommendationCard key={restaurant.id} {...restaurant} />
                 ))}
               </CardContent>
             </Card>
@@ -185,21 +184,20 @@ export class FoodAIDialog extends Component<{ catalog: BitesRestaurant[] }> {
   render() {
     const { t } = this.context;
     const { model } = this;
+
     return (
-      <div>
-        <Dialog open={model.open} onOpenChange={(open) => model.setOpen(open)}>
-          <DialogTrigger asChild>
-            <Button
-              className="fixed bottom-6 right-6 z-50 shadow-xl"
-              aria-label={t('bites.labels.ai_recommend')}
-            >
-              <WandSparkles className="mr-2 h-4 w-4" />
-              {t('bites.labels.ai_recommend')}
-            </Button>
-          </DialogTrigger>
-          {this.renderContent()}
-        </Dialog>
-      </div>
+      <Dialog open={model.open} onOpenChange={(open) => model.setOpen(open)}>
+        <DialogTrigger asChild>
+          <Button
+            className="fixed bottom-6 right-6 z-50 shadow-xl"
+            aria-label={t('bites.labels.ai_recommend')}
+          >
+            <WandSparkles className="mr-2 h-4 w-4" />
+            {t('bites.labels.ai_recommend')}
+          </Button>
+        </DialogTrigger>
+        {this.renderContent()}
+      </Dialog>
     );
   }
 }

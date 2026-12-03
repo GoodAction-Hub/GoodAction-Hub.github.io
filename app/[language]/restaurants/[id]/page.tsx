@@ -100,8 +100,8 @@ export default async function RestaurantDetailPage({
                 <ul className="flex flex-wrap gap-2">
                   {restaurant.tags.map((tag) => (
                     <li
-                      className="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 text-xs"
                       key={tag}
+                      className="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 text-xs"
                     >
                       {tag}
                     </li>
@@ -121,8 +121,8 @@ export default async function RestaurantDetailPage({
               <div className="flex flex-wrap gap-2">
                 {restaurant.social_values.map((value) => (
                   <span
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-50 text-cyan-700 text-xs"
                     key={value}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-50 text-cyan-700 text-xs"
                   >
                     {value}
                   </span>

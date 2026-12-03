@@ -3,7 +3,7 @@
 import { ArrowRight, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { observer } from 'mobx-react';
-import { useContext } from 'react';
+import { type FC, useContext } from 'react';
 
 import { I18nContext } from '@/i18n/context';
 import type { LanguageCode } from '@/i18n';
@@ -41,102 +41,103 @@ const loadRestaurants = fetchBitesCatalog;
 export default function RestaurantList() {
   return (
     <CatalogView load={loadRestaurants}>
-      {(model) => <ObservedRestaurantContent model={model} />}
+      {(model) => <RestaurantContent model={model} />}
     </CatalogView>
   );
 }
 
-function RestaurantCard({ restaurant }: { restaurant: BitesRestaurant }) {
-  const { currentLanguage: language, t } = useContext(I18nContext);
-  const { id, name, address, description, tags, food, accessibility } =
-    restaurant;
-  const types = accessibilityTypes(restaurant);
-  const markerUrl = `https://uri.amap.com/marker?${new URLSearchParams({ address, name })}`;
-  return (
-    <div className={styles.restaurantCard} data-accessibility={types.join(',')}>
-      <div className={styles.cardHeader}>
-        <h2 className={styles.restaurantName}>{name}</h2>
-        <div className={styles.accessibilityTags}>
-          {accessibility.deafFriendly && (
-            <span className={styles.tag}>
-              <span className={styles.icon}>👂</span>
-              {t('restaurants_list_text_tags_hearing')}
-            </span>
-          )}
-          {accessibility.blindFriendly && (
-            <span className={styles.tag}>
-              <span className={styles.icon}>👁️</span>
-              {t('restaurants_list_text_tags_visual')}
-            </span>
-          )}
-          {types.includes('wheelchair') && (
-            <span className={styles.tag}>
-              <span className={styles.icon}>♿</span>
-              {t('restaurants_list_text_tags_wheelchair')}
-            </span>
-          )}
+const RestaurantCard: FC<BitesRestaurant> = observer(
+  ({ id, name, address, description, tags, food, accessibility }) => {
+    const { currentLanguage: language, t } = useContext(I18nContext);
+    const types = accessibilityTypes({ tags, accessibility });
+    const markerUrl = `https://uri.amap.com/marker?${new URLSearchParams({ address, name })}`;
+    return (
+      <div
+        className={styles.restaurantCard}
+        data-accessibility={types.join(',')}
+      >
+        <div className={styles.cardHeader}>
+          <h2 className={styles.restaurantName}>{name}</h2>
+          <div className={styles.accessibilityTags}>
+            {accessibility.deafFriendly && (
+              <span className={styles.tag}>
+                <span className={styles.icon}>👂</span>
+                {t('restaurants_list_text_tags_hearing')}
+              </span>
+            )}
+            {accessibility.blindFriendly && (
+              <span className={styles.tag}>
+                <span className={styles.icon}>👁️</span>
+                {t('restaurants_list_text_tags_visual')}
+              </span>
+            )}
+            {types.includes('wheelchair') && (
+              <span className={styles.tag}>
+                <span className={styles.icon}>♿</span>
+                {t('restaurants_list_text_tags_wheelchair')}
+              </span>
+            )}
+          </div>
         </div>
-      </div>
-      <div className={styles.cardBody}>
-        <p className={styles.description}>{description}</p>
-        {tags.length > 0 && (
-          <div className={styles.features}>
-            <h3 className={styles.featuresTitle}>
-              {t('restaurants_list_text_labels_features')}
-            </h3>
-            <ul className={styles.featuresList}>
-              {tags.map((tag, i) => (
-                <li key={i}>{tag}</li>
-              ))}
-            </ul>
+        <div className={styles.cardBody}>
+          <p className={styles.description}>{description}</p>
+          {tags.length > 0 && (
+            <div className={styles.features}>
+              <h3 className={styles.featuresTitle}>
+                {t('restaurants_list_text_labels_features')}
+              </h3>
+              <ul className={styles.featuresList}>
+                {tags.map((tag, i) => (
+                  <li key={i}>{tag}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {food && food.length > 0 && (
+            <div className={styles.infoItem}>
+              <span className={styles.infoLabel}>
+                {t('restaurants_list_text_labels_food')}
+              </span>
+              <span>{food.map((f) => f.name).join('、')}</span>
+            </div>
+          )}
+          <div className={styles.infoSection}>
+            <div className={styles.infoItem}>
+              <span className={styles.infoLabel}>
+                {t('restaurants_list_text_labels_address')}
+              </span>
+              <span>{address}</span>
+              <a
+                className="ml-2 px-3 py-1 rounded-md text-white bg-gradient-to-r from-pink-600 via-pink-500 to-purple-600 hover:brightness-110 text-xs align-middle transition-all duration-200 flex items-center gap-1 shadow-sm hover:shadow-md"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t('restaurants_list_text_labels_navigate')}
+                href={markerUrl}
+              >
+                <MapPin className="h-3 w-3" />
+                {t('restaurants_list_text_labels_navigate')}
+              </a>
+            </div>
           </div>
-        )}
-        {food && food.length > 0 && (
-          <div className={styles.infoItem}>
-            <span className={styles.infoLabel}>
-              {t('restaurants_list_text_labels_food')}
-            </span>
-            <span>{food.map((f) => f.name).join('、')}</span>
-          </div>
-        )}
-        <div className={styles.infoSection}>
-          <div className={styles.infoItem}>
-            <span className={styles.infoLabel}>
-              {t('restaurants_list_text_labels_address')}
-            </span>
-            <span>{address}</span>
-            <a
-              className="ml-2 px-3 py-1 rounded-md text-white bg-gradient-to-r from-pink-600 via-pink-500 to-purple-600 hover:brightness-110 text-xs align-middle transition-all duration-200 flex items-center gap-1 shadow-sm hover:shadow-md"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t('restaurants_list_text_labels_navigate')}
-              href={markerUrl}
+          <div className={styles.detailButtonWrap}>
+            <Link
+              href={localizedPath(language, `/restaurants/${id}`)}
+              className={styles.detailButton}
+              title={t('restaurants_list_text_view_details_title')}
             >
-              <MapPin className="h-3 w-3" />
-              {t('restaurants_list_text_labels_navigate')}
-            </a>
+              <span>{t('restaurants_list_text_view_details')}</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
-        <div className={styles.detailButtonWrap}>
-          <Link
-            href={localizedPath(language, `/restaurants/${id}`)}
-            className={styles.detailButton}
-            title={t('restaurants_list_text_view_details_title')}
-          >
-            <span>{t('restaurants_list_text_view_details')}</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
       </div>
-    </div>
-  );
-}
+    );
+  },
+);
 
-const ObservedRestaurantContent = observer(function RestaurantContent({
-  model,
-}: {
+const RestaurantContent: FC<{
   model: CatalogModel<BitesRestaurant>;
-}) {
+}> = observer(({ model }) => {
   const { currentLanguage: language, t } = useContext(I18nContext);
   const keywords = model.params.get('keywords')?.trim() ?? '';
   const filter = restaurantFilter(model.params);
@@ -214,7 +215,7 @@ const ObservedRestaurantContent = observer(function RestaurantContent({
               </div>
             ) : (
               page.items.map((restaurant) => (
-                <RestaurantCard key={restaurant.id} restaurant={restaurant} />
+                <RestaurantCard key={restaurant.id} {...restaurant} />
               ))
             )}
           </div>

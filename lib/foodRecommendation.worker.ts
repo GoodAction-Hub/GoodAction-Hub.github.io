@@ -1,7 +1,10 @@
 import {
+  env,
   pipeline,
   type FeatureExtractionPipeline,
 } from '@huggingface/transformers';
+
+import model from './foodRecommendationModel.json';
 
 interface RecommendationRequest {
   preferences: string;
@@ -13,11 +16,19 @@ const documentVectors = new Map<string, number[]>();
 
 self.onmessage = async ({ data }: MessageEvent<RecommendationRequest>) => {
   try {
+    env.remoteHost = new URL('/models/', self.location.origin).href;
+    env.remotePathTemplate = '{model}/{revision}/';
+    if (!env.backends.onnx.wasm)
+      throw new Error('ONNX WASM backend is unavailable');
+    env.backends.onnx.wasm.wasmPaths = new URL(
+      `/models/onnxruntime/${env.version}/`,
+      self.location.origin,
+    ).href;
     extractor ??= await pipeline<'feature-extraction'>(
       'feature-extraction',
-      'onnx-community/bge-small-zh-v1.5-ONNX',
+      model.id,
       {
-        revision: '18e2da99700c49ed48c0a0e3683da39348fbbb36',
+        revision: model.revision,
         dtype: 'q8',
         device: 'wasm',
         use_external_data_format: true,

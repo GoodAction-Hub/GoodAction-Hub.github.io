@@ -102,7 +102,7 @@ const BASE_TEXT = {
   'bites.ai_dialog.title':
     'Enter location and preferences to get AI recommendations',
   'bites.ai_dialog.description':
-    'Ranks restaurants locally using a Chinese-language model (about 24 MB on first use). Results are suggestions: verify accessibility and other requirements.',
+    'Ranks restaurants locally using a Chinese-language model (about 46 MB for the model and runtime on first use). Results are suggestions: verify accessibility and other requirements.',
   'bites.ai_dialog.labels.location': 'Location',
   'bites.ai_dialog.labels.preferences': 'Food Preferences',
   'bites.ai_dialog.labels.accessibility': 'Accessibility requirements',

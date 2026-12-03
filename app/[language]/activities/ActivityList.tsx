@@ -2,7 +2,7 @@
 
 import { observer } from 'mobx-react';
 import Link from 'next/link';
-import { useContext } from 'react';
+import { type FC, useContext } from 'react';
 
 import { I18nContext } from '@/i18n/context';
 import { CatalogView } from '@/components/CatalogView';
@@ -25,16 +25,14 @@ const loadEvents = async () => flattenEvents(await fetchActivitiesCatalog());
 export default function ActivityList() {
   return (
     <CatalogView load={loadEvents}>
-      {(model) => <ObservedActivityContent model={model} />}
+      {(model) => <ActivityContent model={model} />}
     </CatalogView>
   );
 }
 
-const ObservedActivityContent = observer(function ActivityContent({
-  model,
-}: {
+const ActivityContent: FC<{
   model: CatalogModel<FlatEvent>;
-}) {
+}> = observer(({ model }) => {
   const { currentLanguage, t } = useContext(I18nContext);
   const params = model.params;
   const { keywords, selectedCategory, selectedTags, timezone } =

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { observer } from 'mobx-react';
-import { useContext } from 'react';
+import { type FC, useContext } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -38,75 +38,74 @@ const loadCourses = fetchTutoringCatalog;
 export default function TutoringList() {
   return (
     <CatalogView load={loadCourses}>
-      {(model) => <ObservedTutoringContent model={model} />}
+      {(model) => <TutoringContent model={model} />}
     </CatalogView>
   );
 }
 
-function CourseCard({ course }: { course: TutoringCourse }) {
-  const { currentLanguage: language, t } = useContext(I18nContext);
-  const { slug, cover, title, summary, instructor, stage, durationMin, tags } =
-    course;
-  return (
-    <Link
-      className="group bg-white/90 backdrop-blur-sm rounded-xl shadow-lg border border-white/20 overflow-hidden hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
-      href={localizedPath(language, `/tutoring/${slug}`)}
-    >
-      {cover && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="w-full h-40 object-cover" src={cover} alt={title} />
-      )}
-      <div className="p-5 flex flex-col flex-1">
-        <h2 className="text-lg font-bold text-gray-800 group-hover:text-purple-600 transition-colors mb-2 line-clamp-2">
-          {title}
-        </h2>
-        <p className="text-sm text-gray-600 line-clamp-3 mb-3 flex-1">
-          {summary}
-        </p>
-        <div className="flex flex-wrap gap-3 text-xs text-gray-500 mb-3">
-          {instructor && (
-            <span className="inline-flex items-center gap-1">
-              <GraduationCap className="w-3.5 h-3.5" />
-              {instructor}
-            </span>
-          )}
-          {stage && (
-            <span className="inline-flex items-center gap-1">
-              <BookOpen className="w-3.5 h-3.5" />
-              {stage}
-            </span>
-          )}
-          {durationMin && (
-            <span className="inline-flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" />
-              {durationMin} {t('tutoring_list_text_minutes')}
-            </span>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-1.5 mb-3">
-          {tags.slice(0, 4).map((tag) => (
-            <span
-              className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-purple-50 text-purple-700"
-              key={tag}
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-        <div className="inline-flex items-center gap-1 text-sm font-semibold text-purple-600 group-hover:gap-2 transition-all">
-          {t('tutoring_list_text_view_course')}{' '}
-          <ArrowRight className="w-4 h-4" />
-        </div>
-      </div>
-    </Link>
-  );
-}
+const CourseCard: FC<TutoringCourse> = observer(
+  ({ slug, cover, title, summary, instructor, stage, durationMin, tags }) => {
+    const { currentLanguage: language, t } = useContext(I18nContext);
 
-const ObservedTutoringContent = observer(function TutoringContent({
-  model,
-}: {
+    return (
+      <Link
+        className="group bg-white/90 backdrop-blur-sm rounded-xl shadow-lg border border-white/20 overflow-hidden hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
+        href={localizedPath(language, `/tutoring/${slug}`)}
+      >
+        {cover && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="w-full h-40 object-cover" src={cover} alt={title} />
+        )}
+        <div className="p-5 flex flex-col flex-1">
+          <h2 className="text-lg font-bold text-gray-800 group-hover:text-purple-600 transition-colors mb-2 line-clamp-2">
+            {title}
+          </h2>
+          <p className="text-sm text-gray-600 line-clamp-3 mb-3 flex-1">
+            {summary}
+          </p>
+          <div className="flex flex-wrap gap-3 text-xs text-gray-500 mb-3">
+            {instructor && (
+              <span className="inline-flex items-center gap-1">
+                <GraduationCap className="w-3.5 h-3.5" />
+                {instructor}
+              </span>
+            )}
+            {stage && (
+              <span className="inline-flex items-center gap-1">
+                <BookOpen className="w-3.5 h-3.5" />
+                {stage}
+              </span>
+            )}
+            {durationMin && (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5" />
+                {durationMin} {t('tutoring_list_text_minutes')}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5 mb-3">
+            {tags.slice(0, 4).map((tag) => (
+              <span
+                className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-purple-50 text-purple-700"
+                key={tag}
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+          <div className="inline-flex items-center gap-1 text-sm font-semibold text-purple-600 group-hover:gap-2 transition-all">
+            {t('tutoring_list_text_view_course')}{' '}
+            <ArrowRight className="w-4 h-4" />
+          </div>
+        </div>
+      </Link>
+    );
+  },
+);
+
+const TutoringContent: FC<{
   model: CatalogModel<TutoringCourse>;
-}) {
+}> = observer(({ model }) => {
   const { currentLanguage: language, t } = useContext(I18nContext);
   const keywords = model.params.get('keywords')?.trim() ?? '';
   const selectedTag = model.params.get('tag')?.trim() ?? '';
@@ -216,7 +215,7 @@ const ObservedTutoringContent = observer(function TutoringContent({
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {page.items.map((course) => (
-              <CourseCard key={course.slug} course={course} />
+              <CourseCard key={course.slug} {...course} />
             ))}
           </div>
         )}

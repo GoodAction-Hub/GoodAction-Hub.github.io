@@ -1,6 +1,7 @@
 'use client';
 
 import { DateTime } from 'luxon';
+import { observer } from 'mobx-react';
 import {
   forwardRef,
   RefObject,
@@ -26,8 +27,8 @@ export interface TimelineItemProps {
   index: number;
 }
 
-export const TimelineItem = forwardRef<HTMLDivElement, TimelineItemProps>(
-  (props, ref) => {
+export const TimelineItem = observer(
+  forwardRef<HTMLDivElement, TimelineItemProps>((props, ref) => {
     const {
       event,
       timezone,
@@ -122,8 +123,8 @@ export const TimelineItem = forwardRef<HTMLDivElement, TimelineItemProps>(
     return (
       <>
         <div
-          className="absolute flex flex-col items-center"
           ref={setMergedRef}
+          className="absolute flex flex-col items-center"
           style={{
             left: `${position}%`,
             transform: 'translateX(-50%)',
@@ -180,6 +181,6 @@ export const TimelineItem = forwardRef<HTMLDivElement, TimelineItemProps>(
         )}
       </>
     );
-  },
+  }),
 );
 TimelineItem.displayName = 'TimelineItem';

@@ -1,7 +1,7 @@
 'use client';
 
 import { observer } from 'mobx-react';
-import { useContext } from 'react';
+import { FC, useContext } from 'react';
 
 import { EventCard } from '@/components/EventCard';
 import { CatalogView } from '@/components/CatalogView';
@@ -19,16 +19,14 @@ const loadEvents = async () => flattenEvents(await fetchActivitiesCatalog());
 export default function RecommendList() {
   return (
     <CatalogView load={loadEvents}>
-      {(model) => <ObservedRecommendContent model={model} />}
+      {(model) => <RecommendContent model={model} />}
     </CatalogView>
   );
 }
 
-const ObservedRecommendContent = observer(function RecommendContent({
-  model,
-}: {
+const RecommendContent: FC<{
   model: CatalogModel<FlatEvent>;
-}) {
+}> = observer(({ model }) => {
   const { t } = useContext(I18nContext);
   const recommendations = filterEvents(model.items, model.params, true);
 

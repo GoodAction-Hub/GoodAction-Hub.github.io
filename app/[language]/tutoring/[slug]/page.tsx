@@ -105,8 +105,8 @@ export default async function TutoringDetailPage({
               <div className="flex flex-wrap gap-2">
                 {course.tags.map((tag) => (
                   <span
-                    className="px-3 py-1 rounded-full text-xs font-medium bg-purple-50 text-purple-700"
                     key={tag}
+                    className="px-3 py-1 rounded-full text-xs font-medium bg-purple-50 text-purple-700"
                   >
                     {tag}
                   </span>
@@ -128,9 +128,9 @@ export default async function TutoringDetailPage({
                   <li key={a.url}>
                     <div className="text-sm text-gray-700 mb-1">{a.title}</div>
                     <audio
+                      className="w-full"
                       controls
                       preload="none"
-                      className="w-full"
                       src={a.url}
                     >
                       {t('tutoring_detail_text_audio_unsupported_prefix')}
@@ -169,9 +169,9 @@ export default async function TutoringDetailPage({
                 {course.videos.map((v) => (
                   <li key={v.url}>
                     <a
+                      className="text-purple-600 hover:underline"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-purple-600 hover:underline"
                       href={v.url}
                     >
                       {v.title}
@@ -194,9 +194,9 @@ export default async function TutoringDetailPage({
                 {course.attachments.map((f) => (
                   <li key={f.url}>
                     <a
+                      className="text-purple-600 hover:underline"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-purple-600 hover:underline"
                       href={f.url}
                     >
                       {f.title}
