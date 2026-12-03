@@ -38,6 +38,13 @@ jobs:
           pnpm build
           pnpm exec tsc --noEmit
           pnpm run test:static
+          STATUS=0
           pnpm exec wrangler pages deploy dist/client \
             --project-name "$CLOUDFLARE_PAGES_PROJECT" \
-            --branch "$GITHUB_REF_NAME"
+            --branch "$GITHUB_REF_NAME" > "$RUNNER_TEMP/pages-deploy.log" 2>&1 || STATUS=$?
+          sed '/Getting User settings\.\.\./,$d' "$RUNNER_TEMP/pages-deploy.log" |
+            sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+/[redacted]/g'
+          if [[ "$STATUS" -ne 0 ]]; then
+            echo "::error::Cloudflare Pages deployment failed. Check the project and token permissions."
+            exit "$STATUS"
+          fi

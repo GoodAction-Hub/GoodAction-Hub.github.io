@@ -122,7 +122,8 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
   不要配置 Worker 部署命令或 Pages Functions。
 - GitHub Actions：先创建 Pages 项目，将其生产分支设为仓库默认分支；配置
   `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN`，以及可选的仓库变量
-  `CLOUDFLARE_PAGES_PROJECT`（默认 `goodaction-hub`）。默认分支发布生产版本，
+  `CLOUDFLARE_PAGES_PROJECT`（默认 `goodaction-hub`）。API Token 需要目标账户的
+  **Cloudflare Pages / Edit** 权限。默认分支发布生产版本，
   其他分支发布 Pages 预览；工作流也会每天重新构建默认分支以更新数据。
   不要同时启用两个自动部署集成。
 - 手动构建并部署至名为 `goodaction-hub` 的 Pages 项目：`pnpm deploy`。
