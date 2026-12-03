@@ -5,7 +5,7 @@ import { observer } from 'mobx-react';
 import { type FC, useContext, useEffect, useState } from 'react';
 
 import { I18nContext } from '@/i18n/context';
-import { useEventStore } from '@/lib/store';
+import { eventStore } from '@/lib/store';
 
 interface CountdownTimerProps {
   deadline: DateTime;
@@ -20,11 +20,7 @@ export const CountdownTimer: FC<CountdownTimerProps> = observer(
     > | null>(null);
     const { t } = useContext(I18nContext);
 
-    // 从全局状态获取显示时区
-    const displayTimezoneFromStore = useEventStore(
-      (state) => state.displayTimezone,
-    );
-    const currentTimezone = displayTimezone ?? displayTimezoneFromStore;
+    const currentTimezone = displayTimezone ?? eventStore.displayTimezone;
 
     useEffect(() => {
       const calculateTimeLeft = () => {

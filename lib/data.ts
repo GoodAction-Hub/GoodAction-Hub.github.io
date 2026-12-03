@@ -1,5 +1,7 @@
 import { DateTime } from 'luxon';
 
+import { eventStore } from './store';
+
 export interface TimelineEvent {
   deadline: string;
   comment: string;
@@ -23,31 +25,10 @@ export interface DeadlineItem {
   events: EventData[];
 }
 
-// 获取当前显示时区（从store中获取）
-const getCurrentDisplayTimezone = (): string => {
-  // 在服务器端或初始化时使用默认时区
-  if (typeof window === 'undefined') return 'Asia/Shanghai';
-
-  try {
-    // 从localStorage中读取displayTimezone
-    const stateStr = localStorage.getItem('favorites-storage');
-    if (stateStr) {
-      const state = JSON.parse(stateStr);
-      if (state.state && state.state.displayTimezone) {
-        return state.state.displayTimezone;
-      }
-    }
-  } catch (err) {
-    console.warn('Failed to get timezone from storage:', err);
-  }
-
-  return 'Asia/Shanghai'; // 默认时区
-};
-
 // 判断事件是否已结束
 export function isEventEnded(
   event: EventData,
-  displayTimezone = getCurrentDisplayTimezone(),
+  displayTimezone = eventStore.displayTimezone,
 ): boolean {
   const now = DateTime.now().setZone(displayTimezone);
 
