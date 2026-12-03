@@ -51,9 +51,8 @@ export class CatalogModel<T> {
       current.origin === destination.origin &&
       current.pathname.replace(/\/+$/, '') ===
         destination.pathname.replace(/\/+$/, '')
-    ) {
+    )
       event.intercept();
-    }
   };
 
   private readonly onEntryChange = () => {
@@ -81,10 +80,13 @@ export class CatalogModel<T> {
     this.active = true;
     try {
       await import('@virtualstate/navigation/polyfill');
+
       if (!this.active) return;
+
       navigation.addEventListener('navigate', this.onNavigate);
       navigation.addEventListener('currententrychange', this.onEntryChange);
       this.onEntryChange();
+
       const items = await this.load();
       if (this.active) this.setItems(items);
     } catch (error) {
@@ -95,6 +97,7 @@ export class CatalogModel<T> {
 
   disconnect() {
     this.active = false;
+
     if (typeof navigation !== 'undefined') {
       navigation.removeEventListener('navigate', this.onNavigate);
       navigation.removeEventListener('currententrychange', this.onEntryChange);

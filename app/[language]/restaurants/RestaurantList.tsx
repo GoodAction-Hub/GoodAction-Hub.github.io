@@ -36,11 +36,9 @@ function buildFilterHref(
   return params + '' ? `${path}?${params}` : path;
 }
 
-const loadRestaurants = fetchBitesCatalog;
-
 export default function RestaurantList({ fallback }: { fallback: ReactNode }) {
   return (
-    <CatalogView load={loadRestaurants} fallback={fallback}>
+    <CatalogView load={fetchBitesCatalog} fallback={fallback}>
       {(model) => <RestaurantContent model={model} />}
     </CatalogView>
   );
@@ -51,6 +49,7 @@ const RestaurantCard: FC<BitesRestaurant> = observer(
     const { currentLanguage: language, t } = useContext(I18nContext);
     const types = accessibilityTypes({ tags, accessibility });
     const markerUrl = `https://uri.amap.com/marker?${new URLSearchParams({ address, name })}`;
+
     return (
       <div
         className={styles.restaurantCard}
@@ -142,7 +141,6 @@ const RestaurantContent: FC<{
   const keywords = model.params.get('keywords')?.trim() ?? '';
   const filter = restaurantFilter(model.params);
   const restaurants = model.items;
-
   const filteredRestaurants = filterRestaurants(restaurants, model.params);
 
   const page = model.page(filteredRestaurants);
@@ -178,9 +176,9 @@ const RestaurantContent: FC<{
           >
             <div className="flex items-center gap-2">
               <input
-                type="text"
-                name="keywords"
                 className="flex-1 px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-400 text-sm"
+                type="search"
+                name="keywords"
                 placeholder={t('restaurants_list_text_search_placeholder')}
                 defaultValue={keywords}
               />
@@ -200,8 +198,8 @@ const RestaurantContent: FC<{
             {FILTER_OPTIONS.map((item) => (
               <a
                 key={item}
-                href={buildFilterHref(language, item, keywords)}
                 className={`${styles.filterBtn} ${filter === item ? styles.filterBtnActive : ''}`}
+                href={buildFilterHref(language, item, keywords)}
               >
                 {t(`restaurants_list_text_filters_${item}`)}
               </a>

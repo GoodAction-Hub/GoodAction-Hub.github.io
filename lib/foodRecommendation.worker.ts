@@ -24,6 +24,7 @@ self.onmessage = async ({ data }: MessageEvent<RecommendationRequest>) => {
       `/models/onnxruntime/${env.version}/`,
       self.location.origin,
     ).href;
+
     extractor ??= await pipeline<'feature-extraction'>(
       'feature-extraction',
       model.id,
@@ -35,14 +36,15 @@ self.onmessage = async ({ data }: MessageEvent<RecommendationRequest>) => {
         progress_callback: (info) => {
           if (info.status === 'progress') {
             const { file, total, progress } = info;
+
             if (file.endsWith('model_quantized.onnx_data') && total > 0)
               self.postMessage({ type: 'progress', value: progress });
           }
         },
       },
     );
-
     self.postMessage({ type: 'ranking' });
+
     const options = { pooling: 'cls', normalize: true } as const;
     const { preferences, documents } = data;
     const query = await extractor(
@@ -53,6 +55,7 @@ self.onmessage = async ({ data }: MessageEvent<RecommendationRequest>) => {
     query.dispose();
 
     const scores: number[] = [];
+
     for (const document of documents) {
       let vector = documentVectors.get(document);
       if (!vector) {
@@ -65,8 +68,7 @@ self.onmessage = async ({ data }: MessageEvent<RecommendationRequest>) => {
         console.error(
           'Local recommendation failed: embedding dimensions do not match',
         );
-        self.postMessage({ type: 'error' });
-        return;
+        return self.postMessage({ type: 'error' });
       }
       scores.push(
         vector.reduce(
@@ -75,7 +77,6 @@ self.onmessage = async ({ data }: MessageEvent<RecommendationRequest>) => {
         ),
       );
     }
-
     self.postMessage({ type: 'result', scores });
   } catch (error) {
     console.error('Local recommendation failed:', error);

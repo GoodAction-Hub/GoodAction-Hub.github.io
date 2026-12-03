@@ -83,14 +83,12 @@ export class FoodRecommendationModel {
       if (
         data.scores.length !== candidates.length ||
         data.scores.some((score) => !Number.isFinite(score))
-      ) {
-        this.fallback(
+      )
+        return this.fallback(
           new Error('Invalid recommendation scores'),
           candidates,
           worker,
         );
-        return;
-      }
       this.results = candidates
         .map((restaurant, index) => ({
           restaurant,
@@ -101,13 +99,12 @@ export class FoodRecommendationModel {
         .map(({ restaurant }) => restaurant);
       this.status = 'idle';
       this.progress = null;
-    } else {
+    } else
       this.fallback(
         new Error('Model loading or inference failed'),
         candidates,
         worker,
       );
-    }
   }
 
   @action
@@ -116,36 +113,35 @@ export class FoodRecommendationModel {
 
     this.notice = null;
     this.results = [];
+
     const candidates = filterBitesCatalog(catalog, this.location, {
       deafFriendly: this.deafFriendly,
       blindFriendly: this.blindFriendly,
     });
 
-    if (!candidates.length) {
-      this.notice = 'empty';
-      return;
-    }
+    if (!candidates.length) return (this.notice = 'empty');
+
     if (!this.preferences.trim()) {
       this.results = candidates.slice(0, 5);
-      this.notice = 'unranked';
-      return;
+      return (this.notice = 'unranked');
     }
-
     this.status = 'loading';
     this.progress = null;
     const generation = ++this.generation;
-    if (import.meta.env.SSR) {
-      this.fallback(
+
+    if (import.meta.env.SSR)
+      return this.fallback(
         new Error('Worker is only available in the browser'),
         candidates,
       );
-      return;
-    }
+
     try {
       if (!this.worker) {
         const { createFoodRecommendationWorker } =
           await import('./createFoodRecommendationWorker');
+
         if (generation !== this.generation) return;
+
         this.worker = createFoodRecommendationWorker();
       }
       const worker = this.worker;
@@ -157,18 +153,20 @@ export class FoodRecommendationModel {
         this.handleMessage(event, worker, candidates);
       worker.postMessage({
         preferences: this.preferences.trim(),
-        documents: candidates.map((restaurant) =>
-          [
-            restaurant.name,
-            restaurant.description,
-            ...restaurant.tags,
-            ...(restaurant.food?.map((food) => food.name) ?? []),
-            ...(restaurant.social_values ?? []),
-          ].join(' '),
+        documents: candidates.map(
+          ({ name, description, tags, food, social_values }) =>
+            [
+              name,
+              description,
+              ...tags,
+              ...(food?.map(({ name }) => name) ?? []),
+              ...(social_values ?? []),
+            ].join(' '),
         ),
       });
     } catch (error) {
       if (generation !== this.generation) return;
+
       this.fallback(error, candidates, this.worker);
     }
   }

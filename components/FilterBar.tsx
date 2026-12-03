@@ -60,24 +60,32 @@ const toggleTag = (selectedTags: string[], tag: string) =>
     ? selectedTags.filter((value) => value !== tag)
     : [...selectedTags, tag];
 
-function TagFilter({
-  tag,
-  language,
-  keywords,
-  selectedCategory,
-  selectedTags,
-  timezone,
-}: {
+interface TagFilterProps {
   tag: string;
   language: LanguageCode;
   keywords: string;
   selectedCategory: ActivityCategory | null;
   selectedTags: string[];
   timezone: string;
-}) {
+}
+
+const TagFilter: FC<TagFilterProps> = ({
+  tag,
+  language,
+  keywords,
+  selectedCategory,
+  selectedTags,
+  timezone,
+}) => {
   const active = selectedTags.includes(tag);
+
   return (
     <a
+      className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+        active
+          ? 'bg-purple-100 border-purple-300 text-purple-700'
+          : 'bg-white border-gray-200 text-gray-700 hover:border-gray-300'
+      }`}
       href={buildHref({
         language,
         keywords,
@@ -85,16 +93,11 @@ function TagFilter({
         tags: toggleTag(selectedTags, tag),
         timezone,
       })}
-      className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-        active
-          ? 'bg-purple-100 border-purple-300 text-purple-700'
-          : 'bg-white border-gray-200 text-gray-700 hover:border-gray-300'
-      }`}
     >
       {tag}
     </a>
   );
-}
+};
 
 export const FilterBar: FC<FilterBarProps> = observer(
   ({
@@ -123,7 +126,7 @@ export const FilterBar: FC<FilterBarProps> = observer(
               <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 w-6 h-6 group-hover:text-blue-500 group-focus-within:text-blue-600 transition-colors duration-300" />
               <Input
                 className="pl-14 pr-6 py-3 sm:py-4 text-base sm:text-xl md:text-2xl font-medium bg-transparent border-0 rounded-xl placeholder:text-base sm:placeholder:text-xl md:placeholder:text-2xl placeholder:text-gray-400 focus:ring-0 focus:outline-none h-12 sm:h-14 md:h-16 text-gray-800"
-                type="text"
+                type="search"
                 name="keywords"
                 placeholder={t('activities_list_text_search_placeholder')}
                 defaultValue={keywords}

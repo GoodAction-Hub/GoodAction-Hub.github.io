@@ -30,16 +30,15 @@ function buildTagHref(
   const params = new URLSearchParams();
   if (keywords) params.set('keywords', keywords);
   if (nextTag) params.set('tag', nextTag);
+
   const queryString = params.toString();
   const path = localizedPath(language, '/tutoring');
   return queryString ? `${path}?${queryString}` : path;
 }
 
-const loadCourses = fetchTutoringCatalog;
-
 export default function TutoringList({ fallback }: { fallback: ReactNode }) {
   return (
-    <CatalogView load={loadCourses} fallback={fallback}>
+    <CatalogView load={fetchTutoringCatalog} fallback={fallback}>
       {(model) => <TutoringContent model={model} />}
     </CatalogView>
   );
@@ -112,7 +111,6 @@ const TutoringContent: FC<{
   const keywords = model.params.get('keywords')?.trim() ?? '';
   const selectedTag = model.params.get('tag')?.trim() ?? '';
   const courses = model.items;
-
   const allTags = courses.flatMap(({ tags }) => tags).uniqueBy();
 
   const filteredCourses = filterCourses(courses, model.params);
@@ -148,16 +146,15 @@ const TutoringContent: FC<{
 
         <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-lg border border-white/20 mb-8">
           <form
-            method="get"
             key={model.search}
             action={localizedPath(language, '/tutoring')}
           >
             <div className="flex items-center gap-2 mb-4">
               <Search className="w-4 h-4 text-gray-500" />
               <input
-                type="text"
-                name="keywords"
                 className="flex-1 px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-400 text-sm"
+                type="search"
+                name="keywords"
                 placeholder={t('tutoring_list_text_search_placeholder')}
                 defaultValue={keywords}
               />
@@ -176,28 +173,28 @@ const TutoringContent: FC<{
           {allTags.length > 0 && (
             <div className="flex flex-wrap gap-2">
               <a
-                href={buildTagHref(language, '', keywords)}
                 className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
                   !selectedTag
                     ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
+                href={buildTagHref(language, '', keywords)}
               >
                 {t('tutoring_list_text_all_tags')}
               </a>
               {allTags.map((tag) => (
                 <a
                   key={tag}
-                  href={buildTagHref(
-                    language,
-                    tag === selectedTag ? '' : tag,
-                    keywords,
-                  )}
                   className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
                     tag === selectedTag
                       ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow'
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   }`}
+                  href={buildTagHref(
+                    language,
+                    tag === selectedTag ? '' : tag,
+                    keywords,
+                  )}
                 >
                   {tag}
                 </a>

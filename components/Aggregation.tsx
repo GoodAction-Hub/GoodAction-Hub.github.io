@@ -26,7 +26,7 @@ export const Aggregation: FC<AggregationProps> = ({
       {/* Input field */}
       <input
         className="flex-1 bg-transparent placeholder-white/60 text-white text-lg md:text-xl outline-none px-6"
-        type="text"
+        type="search"
         name="keywords"
         placeholder={searchPlaceholder}
       />

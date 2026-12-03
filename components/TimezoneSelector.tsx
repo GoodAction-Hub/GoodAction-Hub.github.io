@@ -84,7 +84,7 @@ export const TimezoneSelector: FC<TimezoneSelectorProps> = observer(
                 <div className="p-2">
                   <Input
                     className="mb-2"
-                    type="text"
+                    type="search"
                     placeholder={t('filter.searchTimezone')}
                     value={searchTimeZone}
                     onChange={({ target }) => setSearchTimeZone(target.value)}

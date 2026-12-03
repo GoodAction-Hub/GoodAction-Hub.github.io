@@ -1,6 +1,8 @@
 'use client';
 
 import { DateTime } from 'luxon';
+import { action, observable } from 'mobx';
+import { observer } from 'mobx-react';
 import { Component } from 'react';
 
 import { Badge } from '@/components/ui/badge';
@@ -14,23 +16,31 @@ interface EventDeadlineProps {
   variant: 'badge' | 'timeline';
 }
 
+@observer
 export class EventDeadline extends Component<EventDeadlineProps> {
   static contextType = I18nContext;
   declare context: React.ContextType<typeof I18nContext>;
-  state = { now: this.props.initialTime };
+
+  @observable
+  accessor now = this.props.initialTime;
+
   private timer?: ReturnType<typeof setInterval>;
 
   componentDidMount() {
-    this.setState({ now: Date.now() });
-    this.timer = setInterval(() => this.setState({ now: Date.now() }), 30_000);
+    this.setNow();
+    this.timer = setInterval(this.setNow, 30_000);
   }
 
   componentWillUnmount() {
     clearInterval(this.timer);
   }
 
+  @action
+  setNow = (time = Date.now()) => (this.now = time);
+
   private get upcoming() {
     const { event } = this.props;
+
     return event.timeline
       .map((item, index) => ({
         index,
@@ -38,7 +48,7 @@ export class EventDeadline extends Component<EventDeadlineProps> {
           zone: event.timezone,
         }).toMillis(),
       }))
-      .filter(({ time }) => time > this.state.now)
+      .filter(({ time }) => time > this.now)
       .sort((a, b) => a.time - b.time);
   }
 

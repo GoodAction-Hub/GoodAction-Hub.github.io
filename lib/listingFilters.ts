@@ -25,6 +25,7 @@ export const DEFAULT_TIMEZONE = 'Asia/Shanghai';
 export function activityFilters(params: URLSearchParams) {
   const category = params.get('category')?.trim().toLowerCase();
   const timezone = params.get('timezone')?.trim();
+
   return {
     keywords: params.get('keywords')?.trim() ?? '',
     selectedCategory:
@@ -44,6 +45,7 @@ export function activityFilters(params: URLSearchParams) {
 
 export function flattenEvents(data: ExternalDeadlineItem[]): FlatEvent[] {
   const now = DateTime.now().setZone(DEFAULT_TIMEZONE);
+
   return data.map(transformItem).flatMap((item) =>
     item.events.map((event) => {
       const deadlines = event.timeline.map(({ deadline }) =>
@@ -53,6 +55,7 @@ export function flattenEvents(data: ExternalDeadlineItem[]): FlatEvent[] {
         .filter((deadline) => deadline > now)
         .sort((a, b) => a.toMillis() - b.toMillis());
       const next = upcoming[0] ?? deadlines[deadlines.length - 1];
+
       return { item, event, timeRemaining: next.toMillis() - now.toMillis() };
     }),
   );
@@ -72,7 +75,7 @@ export function filterEvents(
           (!selectedTags.length ||
             selectedTags.some((tag) => item.tags.includes(tag))),
       );
-  if (keywords) {
+  if (keywords)
     results = new Fuse(results, {
       keys: recommend
         ? ['item.title', 'item.description', 'item.tags', 'event.place']
@@ -81,10 +84,11 @@ export function filterEvents(
     })
       .search(keywords)
       .map(({ item }) => item);
-  }
+
   return results.sort((a, b) => {
     const aEnded = a.timeRemaining < 0;
     const bEnded = b.timeRemaining < 0;
+
     return (
       (aEnded === bEnded ? 0 : aEnded ? 1 : -1) ||
       (aEnded
@@ -110,14 +114,17 @@ export function accessibilityTypes(
   const types: FilterType[] = [];
   if (restaurant.accessibility.deafFriendly) types.push('hearing');
   if (restaurant.accessibility.blindFriendly) types.push('visual');
+
   const text = restaurant.tags.join(' ');
   if (/轮椅|坡道|无障碍通/.test(text)) types.push('wheelchair');
   if (/认知|自闭|学习障碍/.test(text)) types.push('cognitive');
+
   return types;
 }
 
 export function restaurantFilter(params: URLSearchParams): FilterType {
   const filter = params.get('filter')?.trim().toLowerCase();
+
   return FILTER_OPTIONS.find((value) => value === filter) ?? 'all';
 }
 
@@ -127,6 +134,7 @@ export function filterRestaurants(
 ) {
   const filter = restaurantFilter(params);
   const query = params.get('keywords')?.trim().toLowerCase() ?? '';
+
   return restaurants.filter(
     (restaurant) =>
       (filter === 'all' || accessibilityTypes(restaurant).includes(filter)) &&
@@ -147,15 +155,13 @@ export function filterCourses(
 ) {
   const tag = params.get('tag')?.trim() ?? '';
   const query = params.get('keywords')?.trim().toLowerCase() ?? '';
+
   return courses.filter(
-    (course) =>
-      (!tag || course.tags.includes(tag)) &&
+    ({ tags, title, summary, instructor }) =>
+      (!tag || tags.includes(tag)) &&
       (!query ||
-        [
-          course.title,
-          course.summary,
-          course.instructor ?? '',
-          ...course.tags,
-        ].some((value) => value.toLowerCase().includes(query))),
+        [title, summary, instructor ?? '', ...tags].some((value) =>
+          value.toLowerCase().includes(query),
+        )),
   );
 }
