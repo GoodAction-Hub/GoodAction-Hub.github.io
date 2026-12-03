@@ -1,3 +1,5 @@
+export const CATALOG_PAGE_SIZE = 10;
+
 export const pickFirstSearchParam = (value?: string | string[]) =>
   Array.isArray(value) ? value[0] : value;
 

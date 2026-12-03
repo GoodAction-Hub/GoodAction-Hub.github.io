@@ -1,8 +1,10 @@
 'use client';
 
+import 'array-unique-proposal';
+
 import Link from 'next/link';
 import { observer } from 'mobx-react';
-import { type FC, useContext } from 'react';
+import { type FC, type ReactNode, useContext } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -35,9 +37,9 @@ function buildTagHref(
 
 const loadCourses = fetchTutoringCatalog;
 
-export default function TutoringList() {
+export default function TutoringList({ fallback }: { fallback: ReactNode }) {
   return (
-    <CatalogView load={loadCourses}>
+    <CatalogView load={loadCourses} fallback={fallback}>
       {(model) => <TutoringContent model={model} />}
     </CatalogView>
   );
@@ -111,7 +113,7 @@ const TutoringContent: FC<{
   const selectedTag = model.params.get('tag')?.trim() ?? '';
   const courses = model.items;
 
-  const allTags = [...new Set(courses.flatMap(({ tags }) => tags))];
+  const allTags = courses.flatMap(({ tags }) => tags).uniqueBy();
 
   const filteredCourses = filterCourses(courses, model.params);
 
@@ -223,6 +225,7 @@ const TutoringContent: FC<{
         <div className="mt-8 flex justify-center">
           <CatalogPager
             model={model}
+            basePath={localizedPath(language, '/tutoring')}
             pageSize={page.pageSize}
             pageIndex={page.pageIndex}
             pageCount={page.pageCount}

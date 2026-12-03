@@ -1,3 +1,5 @@
+import 'array-unique-proposal';
+
 import Fuse from 'fuse.js';
 import { DateTime } from 'luxon';
 
@@ -27,15 +29,12 @@ export function activityFilters(params: URLSearchParams) {
     keywords: params.get('keywords')?.trim() ?? '',
     selectedCategory:
       ACTIVITY_CATEGORIES.find((value) => value === category) ?? null,
-    selectedTags: [
-      ...new Set(
-        params
-          .getAll('tag')
-          .flatMap((value) => value.split(','))
-          .map((value) => value.trim())
-          .filter(Boolean),
-      ),
-    ],
+    selectedTags: params
+      .getAll('tag')
+      .flatMap((value) => value.split(','))
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .uniqueBy(),
     timezone:
       timezone && DateTime.now().setZone(timezone).isValid
         ? timezone

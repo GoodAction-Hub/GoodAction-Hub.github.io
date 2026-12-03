@@ -8,10 +8,10 @@ export default async function TutoringPage({
   params: Promise<{ language: LanguageCode }>;
 }) {
   const { language } = await params;
+
   return (
-    <>
-      <TutoringList />
-      <CatalogIndex kind="tutoring" language={language} />
-    </>
+    <TutoringList
+      fallback={<CatalogIndex kind="tutoring" language={language} />}
+    />
   );
 }

@@ -8,6 +8,7 @@ import { CatalogModel } from '@/lib/CatalogModel';
 
 interface CatalogViewProps<T> {
   load: () => Promise<T[]>;
+  fallback?: ReactNode;
   children: (model: CatalogModel<T>) => ReactNode;
 }
 
@@ -27,13 +28,19 @@ export class CatalogView<T> extends Component<CatalogViewProps<T>> {
 
   render() {
     const { t } = this.context,
-      { children } = this.props,
+      { children, fallback } = this.props,
       { status } = this.model;
 
     return status === 'loading' ? (
-      <p role="status">{t('catalog.loading')}</p>
+      <>
+        {fallback}
+        <p role="status">{t('catalog.loading')}</p>
+      </>
     ) : status === 'error' ? (
-      <p role="alert">{t('recommend.loadFailed')}</p>
+      <>
+        {fallback}
+        <p role="alert">{t('recommend.loadFailed')}</p>
+      </>
     ) : (
       children(this.model)
     );

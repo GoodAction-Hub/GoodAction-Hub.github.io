@@ -10,23 +10,24 @@ import type { CatalogModel } from '@/lib/CatalogModel';
 
 interface CatalogPagerProps {
   model: Pick<CatalogModel<never>, 'params' | 'search'>;
+  basePath: string;
   pageSize: number;
   pageIndex: number;
   pageCount: number;
 }
 
 export const CatalogPager: FC<CatalogPagerProps> = observer(
-  ({ model, pageSize, pageIndex, pageCount }) => {
+  ({ model, basePath, pageSize, pageIndex, pageCount }) => {
     const { t } = useContext(I18nContext);
     const params = model.params;
     const preserved = [...params.entries()].filter(
-      ([name]) => name !== 'pageSize' && name !== 'pageIndex',
+      ([name]) => name !== 'pageIndex',
     );
     const pageHref = (index: number) => {
       const query = new URLSearchParams(preserved);
-      query.set('pageSize', String(pageSize));
-      query.set('pageIndex', String(index));
-      return `?${query}`;
+      const path = index === 1 ? basePath : `${basePath}page/${index}/`;
+      const search = query.toString();
+      return search ? `${path}?${search}` : path;
     };
 
     return (

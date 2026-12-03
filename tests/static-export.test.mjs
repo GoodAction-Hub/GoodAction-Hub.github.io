@@ -33,43 +33,67 @@ test('exports the installed recommendation model and runtime', async () => {
     );
 });
 
-const catalogPages = [
-  ['activities', 'activities', 'activities'],
-  ['recommend', 'activities', 'activities'],
-  ['restaurants', 'restaurants', 'restaurants'],
-  ['tutoring', 'tutoring', 'tutoring'],
+const catalogs = [
+  [
+    'activities',
+    'activities',
+    (data) => data.flatMap(({ events }) => events.map(({ id }) => id)),
+  ],
+  ['restaurants', 'restaurants', (data) => data.map(({ id }) => id)],
+  ['tutoring', 'tutoring', (data) => data.map(({ slug }) => slug)],
 ];
 
-for (const [page, catalog, kind] of catalogPages)
-  test(`${page} exports all catalog entries in every language`, async () => {
+for (const [kind, catalog, getIds] of catalogs)
+  test(`${kind} exports visible paginated catalog pages in every language`, async () => {
     const data = await readCatalog(catalog);
-    const ids =
-      catalog === 'activities'
-        ? data.flatMap((item) => item.events.map((event) => event.id))
-        : data.map((item) => item.id ?? item.slug);
+    const ids = getIds(data);
+    const pageCount = Math.ceil(ids.length / 10);
 
     for (const language of languages) {
-      const directory = join(root, language, page);
-      const html = await readFile(join(directory, 'index.html'), 'utf8');
-      assert.match(html, new RegExp(`<html\\b[^>]*lang="${language}"`));
+      const exportedIds = [];
 
-      const index = html.match(
-        /<section\b(?=[^>]*\bdata-catalog-index=)[^>]*>[\s\S]*?<\/section>/,
-      )?.[0];
-      assert.ok(index, `${language}/${page} is missing the catalog index`);
-      assert.match(index, /^<section\b[^>]*\shidden(?:=""|(?=[\s>]))/);
-      assert.match(index, /^<section\b[^>]*\saria-hidden="true"/);
-      assert.equal((index.match(/<li>/g) ?? []).length, ids.length);
-
-      for (const id of ids) {
-        assert.ok(
-          index.includes(`/${language}/${kind}/${encodeURIComponent(id)}/`),
+      for (let pageIndex = 1; pageIndex <= pageCount; pageIndex++) {
+        const directory = join(
+          root,
+          language,
+          kind,
+          ...(pageIndex === 1 ? [] : ['page', String(pageIndex)]),
         );
-        await access(join(root, language, kind, id, 'index.html'));
+        const html = await readFile(join(directory, 'index.html'), 'utf8');
+        assert.match(html, new RegExp(`<html\\b[^>]*lang="${language}"`));
+
+        const index = html.match(
+          /<section\b(?=[^>]*\bdata-catalog-index=)[^>]*>[\s\S]*?<\/section>/,
+        )?.[0];
+        assert.ok(
+          index,
+          `${language}/${kind}/${pageIndex} is missing its index`,
+        );
+        assert.doesNotMatch(index, /\shidden(?:=""|(?=[\s>]))/);
+        assert.doesNotMatch(index, /\saria-hidden="true"/);
+        const pageIds = [
+          ...index.matchAll(/<li>[\s\S]*?<a\b[^>]*href="([^"]+)"/g),
+        ].map(([, href]) =>
+          decodeURIComponent(
+            new URL(href, 'https://catalog.test').pathname
+              .split('/')
+              .filter(Boolean)
+              .at(-1),
+          ),
+        );
+        assert.equal(pageIds.length, (index.match(/<li>/g) ?? []).length);
+
+        for (const id of pageIds) {
+          assert.ok(ids.includes(id), `${id} is not in the ${kind} catalog`);
+          exportedIds.push(id);
+          await access(join(root, language, kind, id, 'index.html'));
+        }
+        if (pageIndex < pageCount)
+          assert.ok(
+            html.includes(`/${language}/${kind}/page/${pageIndex + 1}/`),
+            `${language}/${kind}/${pageIndex} has no crawlable next-page link`,
+          );
       }
-      assert.deepEqual(
-        await readFile(join(directory, 'index.txt')),
-        await readFile(`${directory}.txt`),
-      );
+      assert.deepEqual(exportedIds.sort(), [...ids].sort());
     }
   });

@@ -8,10 +8,10 @@ export default async function RestaurantsPage({
   params: Promise<{ language: LanguageCode }>;
 }) {
   const { language } = await params;
+
   return (
-    <>
-      <RestaurantList />
-      <CatalogIndex kind="restaurants" language={language} />
-    </>
+    <RestaurantList
+      fallback={<CatalogIndex kind="restaurants" language={language} />}
+    />
   );
 }

@@ -1,10 +1,13 @@
 'use client';
 
+import 'array-unique-proposal';
+
 import { observer } from 'mobx-react';
 import Link from 'next/link';
-import { type FC, useContext } from 'react';
+import { type FC, type ReactNode, useContext } from 'react';
 
 import { I18nContext } from '@/i18n/context';
+import { localizedPath } from '@/i18n/routing';
 import { CatalogView } from '@/components/CatalogView';
 import { EventCard } from '@/components/EventCard';
 import { FilterBar } from '@/components/FilterBar';
@@ -22,9 +25,9 @@ import {
 
 const loadEvents = async () => flattenEvents(await fetchActivitiesCatalog());
 
-export default function ActivityList() {
+export default function ActivityList({ fallback }: { fallback: ReactNode }) {
   return (
-    <CatalogView load={loadEvents}>
+    <CatalogView load={loadEvents} fallback={fallback}>
       {(model) => <ActivityContent model={model} />}
     </CatalogView>
   );
@@ -39,9 +42,10 @@ const ActivityContent: FC<{
     activityFilters(params);
   const flatEvents = model.items;
 
-  const allTags = [
-    ...new Set(flatEvents.flatMap(({ item }) => item.tags)),
-  ].sort((a, b) => a.localeCompare(b, currentLanguage));
+  const allTags = flatEvents
+    .flatMap(({ item }) => item.tags)
+    .uniqueBy()
+    .sort((a, b) => a.localeCompare(b, currentLanguage));
 
   const filteredEvents = filterEvents(flatEvents, params);
 
@@ -138,6 +142,7 @@ const ActivityContent: FC<{
         <div className="mt-8 flex justify-center">
           <CatalogPager
             model={model}
+            basePath={localizedPath(currentLanguage, '/activities')}
             pageSize={page.pageSize}
             pageIndex={page.pageIndex}
             pageCount={page.pageCount}

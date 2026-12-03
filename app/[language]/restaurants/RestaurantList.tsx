@@ -3,7 +3,7 @@
 import { ArrowRight, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { observer } from 'mobx-react';
-import { type FC, useContext } from 'react';
+import { type FC, type ReactNode, useContext } from 'react';
 
 import { I18nContext } from '@/i18n/context';
 import type { LanguageCode } from '@/i18n';
@@ -38,9 +38,9 @@ function buildFilterHref(
 
 const loadRestaurants = fetchBitesCatalog;
 
-export default function RestaurantList() {
+export default function RestaurantList({ fallback }: { fallback: ReactNode }) {
   return (
-    <CatalogView load={loadRestaurants}>
+    <CatalogView load={loadRestaurants} fallback={fallback}>
       {(model) => <RestaurantContent model={model} />}
     </CatalogView>
   );
@@ -223,6 +223,7 @@ const RestaurantContent: FC<{
           <div className="mt-8 flex justify-center">
             <CatalogPager
               model={model}
+              basePath={localizedPath(language, '/restaurants')}
               pageSize={page.pageSize}
               pageIndex={page.pageIndex}
               pageCount={page.pageCount}

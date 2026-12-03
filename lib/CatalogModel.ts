@@ -1,6 +1,6 @@
 import { action, observable } from 'mobx';
 
-import { parsePage } from './pagination';
+import { CATALOG_PAGE_SIZE, parsePage } from './pagination';
 
 export class CatalogModel<T> {
   @observable accessor items: T[] = [];
@@ -19,10 +19,16 @@ export class CatalogModel<T> {
   }
 
   page(items: T[]) {
-    const pageSize = this.params.has('pageSize') ? this.pageSize : 10;
+    const pageSize = this.params.has('pageSize')
+      ? this.pageSize
+      : CATALOG_PAGE_SIZE;
     const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
+    const pathPageIndex =
+      typeof window === 'undefined'
+        ? undefined
+        : window.location.pathname.match(/\/page\/(\d+)\/?$/)?.[1];
     const pageIndex = Math.min(
-      parsePage(this.params.get('pageIndex') ?? undefined),
+      parsePage(this.params.get('pageIndex') ?? pathPageIndex),
       pageCount,
     );
     return {

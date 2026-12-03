@@ -8,10 +8,10 @@ export default async function ActivitiesPage({
   params: Promise<{ language: LanguageCode }>;
 }) {
   const { language } = await params;
+
   return (
-    <>
-      <ActivityList />
-      <CatalogIndex kind="activities" language={language} />
-    </>
+    <ActivityList
+      fallback={<CatalogIndex kind="activities" language={language} />}
+    />
   );
 }
