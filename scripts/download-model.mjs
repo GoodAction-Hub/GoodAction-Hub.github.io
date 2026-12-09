@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { copyFile, mkdir, rename, rm } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, rename, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
@@ -11,12 +11,21 @@ import packageInfo from '../node_modules/@huggingface/transformers/package.json'
 
 const require = createRequire(import.meta.url);
 const packagePath = require.resolve('@huggingface/transformers');
-const runtimeSource = dirname(packagePath);
+const runtimeSource = dirname(
+  createRequire(packagePath).resolve('onnxruntime-web'),
+);
 const { version } = packageInfo;
 const runtimeFiles = [
+  'ort-wasm-simd-threaded.asyncify.mjs',
+  'ort-wasm-simd-threaded.asyncify.wasm',
   'ort-wasm-simd-threaded.jsep.mjs',
   'ort-wasm-simd-threaded.jsep.wasm',
+  'ort-wasm-simd-threaded.jspi.mjs',
+  'ort-wasm-simd-threaded.jspi.wasm',
+  'ort-wasm-simd-threaded.mjs',
+  'ort-wasm-simd-threaded.wasm',
 ];
+const mainConfigFiles = ['config.json', 'tokenizer_config.json'];
 const modelDirectory = resolve('public', 'models', model.id, model.revision);
 const runtimeDirectory = resolve('public', 'models', 'onnxruntime', version);
 const checkOnly = process.argv.includes('--check');
@@ -74,6 +83,19 @@ for (const [file, expected] of Object.entries(model.files)) {
   }
 }
 
+for (const file of mainConfigFiles) {
+  const source = join(modelDirectory, file);
+  const destination = resolve('public', 'models', model.id, 'main', file);
+
+  if (await matches(destination, model.files[file])) continue;
+  if (checkOnly)
+    throw new Error(
+      `Missing or invalid model config alias: ${destination}. Run pnpm install.`,
+    );
+  await mkdir(dirname(destination), { recursive: true });
+  await copyFile(source, destination);
+}
+
 for (const file of runtimeFiles) {
   const source = join(runtimeSource, file);
   const destination = join(runtimeDirectory, file);
@@ -85,4 +107,15 @@ for (const file of runtimeFiles) {
     );
   await mkdir(runtimeDirectory, { recursive: true });
   await copyFile(source, destination);
+}
+
+if (!checkOnly) {
+  for (const entry of await readdir(dirname(runtimeDirectory), {
+    withFileTypes: true,
+  }))
+    if (entry.isDirectory() && entry.name !== version)
+      await rm(join(dirname(runtimeDirectory), entry.name), {
+        recursive: true,
+        force: true,
+      });
 }

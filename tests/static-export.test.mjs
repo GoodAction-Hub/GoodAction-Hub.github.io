@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFile, access } from 'node:fs/promises';
-import { join } from 'node:path';
+import { access, readFile, readdir, stat } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
 
 import model from '../lib/foodRecommendationModel.json' with { type: 'json' };
@@ -8,6 +9,24 @@ import packageInfo from '../node_modules/@huggingface/transformers/package.json'
 
 const root = join('dist', 'client');
 const languages = ['zh-CN', 'zh-TW', 'en-US'];
+const transformersPath = createRequire(import.meta.url).resolve(
+  '@huggingface/transformers',
+);
+const runtimeSource = dirname(
+  createRequire(transformersPath).resolve('onnxruntime-web'),
+);
+const runtimeFiles = [
+  'ort-wasm-simd-threaded.asyncify.mjs',
+  'ort-wasm-simd-threaded.asyncify.wasm',
+  'ort-wasm-simd-threaded.jsep.mjs',
+  'ort-wasm-simd-threaded.jsep.wasm',
+  'ort-wasm-simd-threaded.jspi.mjs',
+  'ort-wasm-simd-threaded.jspi.wasm',
+  'ort-wasm-simd-threaded.mjs',
+  'ort-wasm-simd-threaded.wasm',
+];
+const mainConfigFiles = ['config.json', 'tokenizer_config.json'];
+const maxPagesFileSize = 25 * 1024 * 1024;
 const readCatalog = async (name) => {
   const { default: catalog } = await import(
     new URL(`../generated/${name}.json`, import.meta.url),
@@ -17,20 +36,35 @@ const readCatalog = async (name) => {
 };
 
 test('exports the installed recommendation model and runtime', async () => {
-  const paths = [
-    ...Object.keys(model.files).map((file) =>
-      join('models', model.id, model.revision, file),
-    ),
-    ...[
-      'ort-wasm-simd-threaded.jsep.mjs',
-      'ort-wasm-simd-threaded.jsep.wasm',
-    ].map((file) => join('models', 'onnxruntime', packageInfo.version, file)),
-  ];
-  for (const path of paths)
+  assert.deepEqual(await readdir(join(root, 'models', 'onnxruntime')), [
+    packageInfo.version,
+  ]);
+  for (const file of Object.keys(model.files)) {
+    const path = join('models', model.id, model.revision, file);
     assert.deepEqual(
       await readFile(join(root, path)),
       await readFile(join('public', path)),
     );
+  }
+  for (const file of mainConfigFiles) {
+    const path = join('models', model.id, 'main', file);
+    assert.deepEqual(
+      await readFile(join(root, path)),
+      await readFile(join('public', path)),
+    );
+  }
+  for (const file of runtimeFiles) {
+    const path = join('models', 'onnxruntime', packageInfo.version, file);
+    if (file.endsWith('.wasm'))
+      assert.ok(
+        (await stat(join(root, path))).size <= maxPagesFileSize,
+        `${file} exceeds the Cloudflare Pages file size limit`,
+      );
+    assert.deepEqual(
+      await readFile(join(root, path)),
+      await readFile(join(runtimeSource, file)),
+    );
+  }
 });
 
 const catalogs = [
