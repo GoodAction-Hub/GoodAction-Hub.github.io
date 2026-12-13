@@ -7,7 +7,7 @@ import { type FC, useContext, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { I18nContext } from '@/i18n/context';
-import { useEventStore } from '@/lib/store';
+import { eventStore } from '@/lib/store';
 import { detectCurrentTimezone, loadSupportedTimezones } from '@/lib/timezone';
 
 interface TimezoneSelectorProps {
@@ -24,15 +24,8 @@ const filterTimezones = (timezones: string[], keyword: string) =>
 
 export const TimezoneSelector: FC<TimezoneSelectorProps> = observer(
   ({ timezone, onChange }) => {
-    const displayTimezone = useEventStore((state) => state.displayTimezone);
-    const setDisplayTimezone = useEventStore(
-      (state) => state.setDisplayTimezone,
-    );
-    const detectUserTimezone = useEventStore(
-      (state) => state.detectUserTimezone,
-    );
     const { t } = useContext(I18nContext);
-    const currentTimezone = timezone ?? displayTimezone;
+    const currentTimezone = timezone ?? eventStore.displayTimezone;
 
     // 时区选择器相关状态
     const [timezones, setTimezones] = useState<string[]>([]);
@@ -73,6 +66,7 @@ export const TimezoneSelector: FC<TimezoneSelectorProps> = observer(
             <Button
               variant="outline"
               className="flex items-center gap-2 text-sm"
+              disabled={!onChange && !eventStore.mounted}
               onClick={() => setShowTimezoneDropdown(!showTimezoneDropdown)}
             >
               <Globe className="w-4 h-4" />
@@ -100,7 +94,7 @@ export const TimezoneSelector: FC<TimezoneSelectorProps> = observer(
                         }`}
                         onClick={() => {
                           if (onChange) onChange(tz);
-                          else setDisplayTimezone(tz);
+                          else eventStore.setDisplayTimezone(tz);
                           setShowTimezoneDropdown(false);
                         }}
                       >
@@ -117,9 +111,10 @@ export const TimezoneSelector: FC<TimezoneSelectorProps> = observer(
             className="whitespace-nowrap"
             variant="outline"
             size="sm"
+            disabled={!onChange && !eventStore.mounted}
             onClick={() => {
               if (onChange) onChange(detectCurrentTimezone());
-              else detectUserTimezone();
+              else eventStore.detectUserTimezone();
 
               setShowTimezoneDropdown(false);
             }}

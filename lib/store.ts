@@ -1,110 +1,103 @@
-import { create } from 'zustand';
-import { DeadlineItem } from '@/lib/data';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { action, observable } from 'mobx';
+import { persist, restore } from 'mobx-restful';
 
 import { detectCurrentTimezone } from './timezone';
-import { fetchActivitiesCatalog, transformItem } from './activities';
 
-interface AppState {
-  items: DeadlineItem[];
-  loading: boolean;
-  selectedCategory: string | null;
-  selectedTags: string[];
-  selectedLocations: string[];
-  searchQuery: string;
-  favorites: string[];
-  toggleFavorite: (id: string) => void;
-  showOnlyFavorites: boolean;
-  setShowOnlyFavorites: (show: boolean) => void;
-  mounted: boolean;
+const STORAGE_KEY = 'favorites-storage';
+const STORE_KEY = 'event-settings';
 
-  // 时区相关状态
-  displayTimezone: string;
-  setDisplayTimezone: (timezone: string) => void;
-  detectUserTimezone: () => void;
+export class EventStore {
+  @persist()
+  @observable
+  accessor savedFavorites: string[] | undefined;
 
-  fetchItems: () => Promise<void>;
-  setCategory: (category: string | null) => void;
-  toggleTag: (tag: string) => void;
-  toggleLocation: (location: string) => void;
-  setSearchQuery: (query: string) => void;
+  @persist()
+  @observable
+  accessor savedTimezone: string | undefined;
+
+  @observable accessor mounted = false;
+  restored =
+    typeof window === 'undefined' ? undefined : restore(this, STORE_KEY);
+
+  get favorites() {
+    return this.mounted ? (this.savedFavorites ?? []) : [];
+  }
+
+  get displayTimezone() {
+    return this.mounted
+      ? (this.savedTimezone ?? 'Asia/Shanghai')
+      : 'Asia/Shanghai';
+  }
+
+  async initialize() {
+    await this.restored;
+    if (this.savedFavorites === undefined || this.savedTimezone === undefined) {
+      try {
+        const value = localStorage.getItem(STORAGE_KEY);
+        if (value !== null) this.migrateLegacySettings(JSON.parse(value));
+      } catch (error) {
+        console.error('Failed to restore legacy event settings:', error);
+      }
+    }
+    this.finishInitialization();
+  }
+
+  @action
+  private migrateLegacySettings(saved: unknown) {
+    const state =
+      typeof saved === 'object' && saved !== null && 'state' in saved
+        ? saved.state
+        : undefined;
+    if (
+      typeof state !== 'object' ||
+      state === null ||
+      ('favorites' in state &&
+        (!Array.isArray(state.favorites) ||
+          !state.favorites.every(
+            (value: unknown) => typeof value === 'string',
+          ))) ||
+      ('displayTimezone' in state && typeof state.displayTimezone !== 'string')
+    ) {
+      console.error(
+        'Failed to restore legacy event settings: invalid stored data',
+      );
+      return;
+    }
+
+    if (
+      this.savedFavorites === undefined &&
+      'favorites' in state &&
+      Array.isArray(state.favorites)
+    )
+      this.savedFavorites = state.favorites;
+    if (
+      this.savedTimezone === undefined &&
+      'displayTimezone' in state &&
+      typeof state.displayTimezone === 'string'
+    )
+      this.savedTimezone = state.displayTimezone;
+  }
+
+  @action
+  private finishInitialization() {
+    this.mounted = true;
+  }
+
+  @action
+  toggleFavorite(id: string) {
+    this.savedFavorites = this.favorites.includes(id)
+      ? this.favorites.filter((favorite) => favorite !== id)
+      : [...this.favorites, id];
+  }
+
+  @action
+  setDisplayTimezone(timezone: string) {
+    this.savedTimezone = timezone;
+  }
+
+  detectUserTimezone() {
+    this.setDisplayTimezone(detectCurrentTimezone());
+  }
 }
 
-export const useEventStore = create<AppState>()(
-  persist(
-    (set) => ({
-      // State
-      items: [],
-      loading: true,
-      selectedCategory: null,
-      selectedTags: [],
-      selectedLocations: [],
-      searchQuery: '',
-      favorites: [],
-      showOnlyFavorites: false,
-      mounted: false,
-
-      // 默认使用上海时区
-      displayTimezone: 'Asia/Shanghai',
-
-      // Actions
-      toggleFavorite: (id: string) =>
-        set((state) => ({
-          favorites: state.favorites.includes(id)
-            ? state.favorites.filter((favId) => favId !== id)
-            : [...state.favorites, id],
-        })),
-      setShowOnlyFavorites: (show: boolean) => set({ showOnlyFavorites: show }),
-      fetchItems: async () => {
-        set({ loading: true });
-        try {
-          const data = (await fetchActivitiesCatalog()).map(transformItem);
-          set({ items: data, loading: false });
-        } catch (err) {
-          console.error('Failed to load data:', err);
-          set({ loading: false });
-        }
-      },
-
-      // 设置时区
-      setDisplayTimezone: (timezone: string) =>
-        set({ displayTimezone: timezone }),
-
-      // 检测用户本地时区
-      detectUserTimezone: () => {
-        set({ displayTimezone: detectCurrentTimezone() });
-      },
-
-      setCategory: (category) => set({ selectedCategory: category }),
-
-      toggleTag: (tag) =>
-        set((state) => ({
-          selectedTags: state.selectedTags.includes(tag)
-            ? state.selectedTags.filter((t) => t !== tag)
-            : [...state.selectedTags, tag],
-        })),
-
-      toggleLocation: (location) =>
-        set((state) => ({
-          selectedLocations: state.selectedLocations.includes(location)
-            ? state.selectedLocations.filter((l) => l !== location)
-            : [...state.selectedLocations, location],
-        })),
-
-      setSearchQuery: (query) => set({ searchQuery: query }),
-    }),
-    {
-      name: 'favorites-storage',
-      storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({
-        favorites: state.favorites,
-        displayTimezone: state.displayTimezone, // 保存用户选择的时区
-      }),
-      onRehydrateStorage: () => (state) => {
-        if (state) {
-          state.mounted = true;
-        }
-      },
-    },
-  ),
-);
+export const eventStore = new EventStore();

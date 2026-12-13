@@ -13,7 +13,7 @@ import {
 
 import { I18nContext } from '@/i18n/context';
 import { TimelineEvent } from '@/lib/data';
-import { useEventStore } from '@/lib/store';
+import { eventStore } from '@/lib/store';
 import { formatTimezoneToUTC } from '@/lib/utils';
 
 export interface TimelineItemProps {
@@ -28,6 +28,7 @@ export interface TimelineItemProps {
 }
 
 export const TimelineItem = observer(
+  // eslint-disable-next-line react/display-name
   forwardRef<HTMLDivElement, TimelineItemProps>((props, ref) => {
     const {
       event,
@@ -48,11 +49,7 @@ export const TimelineItem = observer(
     });
     const localRef = useRef<HTMLDivElement>(null);
 
-    // 从全局状态获取显示时区
-    const displayTimezoneFromStore = useEventStore(
-      (state) => state.displayTimezone,
-    );
-    const currentTimezone = displayTimezone ?? displayTimezoneFromStore;
+    const currentTimezone = displayTimezone ?? eventStore.displayTimezone;
 
     // 正确处理时区：将原始字符串解析为指定时区的日期
     const deadlineDate = DateTime.fromISO(event.deadline, { zone: timezone });

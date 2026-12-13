@@ -1,12 +1,13 @@
 # GoodAction Hub公益慈善生活平台
 
-GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开源站点，包含两大模块：
+GoodAction Hub 是一个聚合公益活动、无障碍餐饮和课程信息的开源站点：
 
 [![Open in GitHub Codespaces][3]][4]
 [![Open in Gitpod][5]][6]
 
-- 公益慈善活动截止日期（路径：`/deadlines`）：基于 [hust-open-atom-club/open-source-deadlines][7] 改造与扩展，汇总会议、竞赛与活动的关键时间节点，帮助公益从业者、志愿者和爱心人士不再错过参与机会。
-- 无障碍友好美食指南（路径：`/Barrier-Free-Bites`）：原创功能模块，聚焦无障碍就餐体验与友好餐饮空间，提供更易获取的线索与导航入口（路径大小写需一致）。
+- 公益慈善活动截止日期（路径：`/zh-CN/activities/`）：基于 [hust-open-atom-club/open-source-deadlines][7] 改造，汇总会议、竞赛与活动的关键时间节点。
+- 无障碍友好美食指南（路径：`/zh-CN/restaurants/`）：提供餐厅无障碍信息与导航入口。
+- 公益课程（路径：`/zh-CN/tutoring/`）：提供课程介绍及相关学习资源。
 
 ## 模块来源说明
 
@@ -21,25 +22,25 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
   - 致谢：感谢原项目团队的开源贡献与优秀架构
 
 - 无障碍友好美食指南（原创模块）
-  - 路径：`/Barrier-Free-Bites`
+  - 路径：`/zh-CN/restaurants/`
   - 目标：提升餐饮空间的无障碍友好度信息的可获得性
   - 内容：餐厅无障碍设施线索、就餐体验与导航建议
-  - 注意：请使用大小写一致的路径以避免托管平台的大小写路由差异
 
 ## 核心功能
 
-- 公益慈善活动截止日期（路径：`/deadlines`）
+- 公益慈善活动截止日期（路径：`/zh-CN/activities/`）
   - 汇总公益会议、竞赛与活动的关键时间节点，支持时区展示与人类可读日期
   - 提供「日历添加」与「倒计时」等便捷功能（组件参考：`components/AddToCalendar.tsx`、`components/CountdownTimer.tsx`、`components/TimelineItem.tsx`）
   - 活动数据由独立数据仓库统一维护并提供
 
-- 无障碍友好美食指南（路径：`/Barrier-Free-Bites`）
+- 无障碍友好美食指南（路径：`/zh-CN/restaurants/`）
   - 聚焦无障碍就餐体验与友好餐饮空间，提供更易获取的线索与导航入口
-  - 建议使用「大小写一致」的路径访问：`/Barrier-Free-Bites`（注意大小写），以保证在不同托管平台上的最佳路由兼容性
+- 公益课程（路径：`/zh-CN/tutoring/`）
+  - 支持搜索、按标签筛选及查看课程详情和资源
 
 ## 数据贡献指引
 
-我们非常欢迎社区贡献。活动数据与无障碍友好美食数据现已统一迁移到独立数据仓库维护，请在以下仓库提交与更新：
+我们非常欢迎社区贡献。活动、餐厅和课程数据由独立数据仓库维护，请在以下仓库提交与更新：
 
 - https://github.com/GoodAction-Hub/GoodAction-data
 
@@ -48,6 +49,7 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
 - 新增或修正公益活动（会议、竞赛、活动）信息
 - 新增或修正无障碍友好美食地信息
 - 补充无障碍要素、来源链接与说明
+- 新增或修正课程及学习资源信息
 
 提交方式：
 
@@ -71,8 +73,8 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
 1. **克隆项目**
 
    ```bash
-   git clone <your-repository-url>
-   cd GoodAction-Hub
+   git clone https://github.com/GoodAction-Hub/GoodAction-Hub.github.io.git
+   cd GoodAction-Hub.github.io
    ```
 
 2. **安装依赖**
@@ -101,10 +103,12 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
 
 在浏览器中打开 Vite 输出的本地地址即可看到项目页面。语言路径为
 `/zh-CN/`、`/zh-TW/` 和 `/en-US/`。构建时下载活动、餐厅和课程数据快照，
-为每种语言生成每页 10 条的可见语义化目录、静态分页链接和详情页
+为每种语言生成每页最多 10 条的可见语义化目录和详情页；活动和餐厅目录还提供静态分页链接
 （例如 `/zh-CN/activities/page/2/`）。浏览器按需动态导入同一 JSON 快照，
 在本地搜索和筛选；筛选状态通过 URL 参数保存，分页链接则直接访问对应静态页面。
 数据仓库更新后需要重新构建部署才能发布新目录和详情页。
+活动收藏和显示时区由 MobX-RESTful 保存在浏览器 IndexedDB 中，首次使用时会
+迁移旧的本地收藏与时区设置；IndexedDB 不可用时会记录错误，修改无法持久化。
 
 餐厅推荐在浏览器内使用 Transformers.js 和 BGE-small-zh-v1.5 中文向量模型，
 不再调用星火或推荐 API。打开餐厅页面的「AI 美食推荐官」，输入城市和中文偏好
@@ -142,7 +146,7 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
 
 - **框架**: [ViNext][14] / Vite，兼容 [Next.js App router][9]
 - **UI**: [Tailwind CSS][10] & [shadcn/ui][11]
-- **状态管理**: [Zustand][12]
+- **状态管理**: [MobX][15]
 - **搜索**: [Fuse.js][13]
 
 [3]: https://github.com/codespaces/badge.svg
@@ -150,10 +154,9 @@ GoodAction Hub 是一个聚合公益活动信息与无障碍餐饮指南的开�
 [5]: https://gitpod.io/button/open-in-gitpod.svg
 [6]: https://gitpod.io/?autostart=true#https://github.com/GoodAction-Hub/GoodAction-Hub.github.io
 [7]: https://github.com/hust-open-atom-club/open-source-deadlines
-[8]: https://bun.sh/
 [9]: https://nextjs.org/
 [10]: https://tailwindcss.com/
 [11]: https://ui.shadcn.com/
-[12]: https://github.com/pmndrs/zustand
 [13]: https://github.com/krisk/fuse
 [14]: https://github.com/cloudflare/vinext
+[15]: https://mobx.js.org/

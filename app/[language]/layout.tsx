@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { type PropsWithChildren } from 'react';
 
 import { I18nProvider } from '@/components/I18nProvider';
+import { EventStoreProvider } from '@/components/EventStoreProvider';
 import { MainNav } from '@/components/MainNav';
 import { LanguageName, type LanguageCode } from '@/i18n';
 import { loadSSRI18n } from '@/i18n/server';
@@ -65,8 +66,10 @@ export default async function LanguageLayout({
       </head>
       <body className={`${inter.variable} ${fontMono.variable} antialiased`}>
         <I18nProvider language={currentLanguage} languageMap={toJS(currentMap)}>
-          <MainNav />
-          {children}
+          <EventStoreProvider>
+            <MainNav />
+            {children}
+          </EventStoreProvider>
         </I18nProvider>
       </body>
     </html>

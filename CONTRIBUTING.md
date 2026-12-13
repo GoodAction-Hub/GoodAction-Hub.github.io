@@ -1,49 +1,29 @@
 # 贡献指南
 
-感谢你对 GoodAction Hub 的关注与贡献！本指南用于帮助你高效、规范地参与项目。
+感谢你参与 GoodAction Hub！请尊重其他参与者，并尽可能为活动、餐厅和课程信息标注来源。
 
-## 行为准则
+## 数据贡献
 
-- 尊重与包容：请在 Issues、PR 与讨论中保持友善沟通
-- 信息准确：提交的活动或美食指南信息应尽量标注来源与时间
+活动、餐厅和课程数据由 [GoodAction-data][1] 维护。请在该仓库提交 Pull Request 或通过 Issue 模板提供新增和修正信息；页面展示、交互和代码问题则提交到本仓库。
 
-## 如何贡献
+## 代码贡献
 
-### 1. 新增或修正活动数据
+1. Fork 仓库并创建功能或修复分支。
+2. 使用 Node.js 26 和 PNPM 12，执行 `pnpm install`、`pnpm dev`。
+3. 按 [项目编程规范][2] 修改，补充必要的测试并更新相关文档。
+4. 运行 `npm test` 做类型检查，运行 `pnpm build` 构建静态站点，再运行 `pnpm run test:static` 检查导出结果。根据变更范围执行相关 ESLint 检查。
+5. 提交清晰的变更说明并发起 Pull Request，描述动机、实现和验证结果。
 
-- 文件位置：`data/conferences.yml`、`data/competitions.yml`、`data/activities.yml`
-- 参考 README 中的「数据结构」小节填写条目
-- 线上活动地点请写 `线上`，并尽可能标注时间、链接与时区
+开发、模型资源和 Cloudflare Pages 部署说明见 [README][3]。
 
-### 2. 无障碍友好美食指南
+## 安全提示
 
-- 页面路径：`/Barrier-Free-Bites`（注意大小写）
-- 欢迎补充餐厅的无障碍设施信息、导航提示或志愿者体验
+本仓库曾发生云服务访问凭据泄露。请将已公开的凭据视为不安全：在云服务控制台禁用或轮换，审查访问日志与权限，并检查仓库历史、日志和其他副本。不要假定删除当前文件即可撤销泄露。
 
-### 3. 提交代码变更
+新的凭据应保存在服务提供商的密钥管理系统或部署环境的秘密变量中，遵循最小权限；不要提交到源码、文档、客户端或日志。发现疑似泄露时，请通过安全渠道联系维护者和云服务提供商，不要在公开 Issue 中发布凭据。
 
-1. Fork 仓库并创建特性分支：`feat/...` 或 `fix/...`
-2. 安装依赖并启动：`bun install && bun dev`
-3. 通过 `bun run lint` 确认无 ESLint 错误（已配置 pre-commit 钩子）
-4. 编写清晰的提交信息（中文或英文均可）
-5. 发起 Pull Request，描述修改内容与动机
+历史清理不能替代凭据轮换；如需改写仓库历史，应先与维护者协调并评估对现有克隆和引用的影响。
 
-## 开发与测试
-
-- 包管理器与运行时：Bun
-- 框架：Next.js，UI：Tailwind CSS / shadcn/ui
-- 本地访问：`http://localhost:3000`
-
-## 部署建议
-
-- Netlify：已集成 `@netlify/plugin-nextjs`，构建命令 `npm run build`
-- 如遇到 404 或路由大小写问题：
-  - 使用规范路径访问：`/Barrier-Free-Bites`
-  - 在 Netlify 后台 “Clear cache and deploy site” 并检查构建日志
-
-## 问题反馈
-
-- 使用 Issues 反馈问题或提出建议
-- 在 Discussions 分享数据来源、部署经验与无障碍建议
-
-期待你的贡献，一起让公益与无障碍信息更易获取！
+[1]: https://github.com/GoodAction-Hub/GoodAction-data
+[2]: ./AGENTS.md
+[3]: ./README.md
